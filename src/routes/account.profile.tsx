@@ -1,0 +1,105 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { MobileShell } from "@/components/MobileShell";
+import { useServerFn } from "@tanstack/react-start";
+import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
+import { getMyProfile, updateMyProfile } from "@/lib/account.functions";
+import { useEffect, useState } from "react";
+import { ArrowLeft } from "lucide-react";
+import { toast } from "sonner";
+import { ProfileAvatarUpload } from "@/components/ProfileAvatarUpload";
+
+export const Route = createFileRoute("/account/profile")({
+  component: AccountProfilePage,
+});
+
+function AccountProfilePage() {
+  const fetchProfile = useServerFn(getMyProfile);
+  const saveProfile = useServerFn(updateMyProfile);
+  const qc = useQueryClient();
+  const profileQ = useQuery({ queryKey: ["my-profile"], queryFn: () => fetchProfile() });
+  const [form, setForm] = useState({ full_name: "", phone: "" });
+
+  useEffect(() => {
+    if (profileQ.data?.profile) {
+      setForm({
+        full_name: profileQ.data.profile.full_name ?? "",
+        phone: profileQ.data.profile.phone ?? "",
+      });
+    }
+  }, [profileQ.data?.profile]);
+
+  const saveMut = useMutation({
+    mutationFn: () => saveProfile({ data: form }),
+    onSuccess: () => {
+      toast.success("Profile updated");
+      qc.invalidateQueries({ queryKey: ["my-profile"] });
+    },
+    onError: (e: Error) => toast.error(e.message),
+  });
+
+  return (
+    <MobileShell showSearch={false}>
+      <div className="px-5 pt-4 pb-28">
+        <div className="relative mb-6 flex items-center justify-center">
+          <button onClick={() => history.back()} className="absolute left-0 p-1" aria-label="Back">
+            <ArrowLeft className="size-6" strokeWidth={1.75} />
+          </button>
+          <h1 className="text-xl font-bold">Edit Profile</h1>
+        </div>
+
+        <div className="space-y-4">
+          <ProfileAvatarUpload fullName={form.full_name || profileQ.data?.profile?.email} />
+          <Field
+            label="Full Name"
+            value={form.full_name}
+            onChange={(v) => setForm((f) => ({ ...f, full_name: v }))}
+          />
+          <Field
+            label="Phone"
+            value={form.phone}
+            onChange={(v) => setForm((f) => ({ ...f, phone: v }))}
+          />
+          <div className="rounded-2xl border border-border bg-surface p-4 text-sm text-muted-foreground">
+            Email:{" "}
+            <span className="font-semibold text-foreground">
+              {profileQ.data?.profile?.email ?? "—"}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <div className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-border bg-background p-4">
+        <button
+          onClick={() => saveMut.mutate()}
+          disabled={saveMut.isPending || profileQ.isLoading}
+          className="w-full rounded-full bg-primary py-4 text-base font-semibold text-primary-foreground disabled:opacity-60"
+        >
+          {saveMut.isPending ? "Saving…" : "Save Changes"}
+        </button>
+      </div>
+    </MobileShell>
+  );
+}
+
+function Field({
+  label,
+  value,
+  onChange,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+}) {
+  return (
+    <label className="block">
+      <span className="mb-2 block text-sm font-bold text-[color:var(--color-heading)]">
+        {label}
+      </span>
+      <input
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="w-full rounded-xl border border-input bg-background px-4 py-3.5 text-sm focus:border-primary focus:outline-none"
+      />
+    </label>
+  );
+}

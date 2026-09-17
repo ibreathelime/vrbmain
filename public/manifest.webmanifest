@@ -1,0 +1,18 @@
+{
+  "name": "Vrbania",
+  "short_name": "Vrbania",
+  "description": "Verified fashion marketplace for premium brands and drops.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#0f172a",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "/favicon.ico",
+      "sizes": "64x64 32x32 24x24 16x16",
+      "type": "image/x-icon"
+    }
+  ]
+}
