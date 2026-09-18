@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { strongPassword } from "@/lib/password";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import { Spinner } from "@/components/Spinner";
+import { PasswordField } from "@/components/PasswordField";
 
 export const Route = createFileRoute("/reset-password")({
   head: () => ({
@@ -67,18 +68,22 @@ function ResetPasswordPage() {
       ) : (
         <form onSubmit={submit} className="mt-10 space-y-5">
           <div>
-            <label className="block">
-              <span className="mb-2 block text-sm font-bold text-[color:var(--color-heading)]">New password*</span>
-              <input type="password" value={password} onChange={(e) => setPassword(e.target.value)} required autoComplete="new-password"
-                className="w-full rounded-xl border border-input bg-background px-4 py-3.5 text-sm focus:border-primary focus:outline-none" />
-            </label>
+            <PasswordField
+              label="New password"
+              value={password}
+              onChange={setPassword}
+              required
+              autoComplete="new-password"
+            />
             <PasswordStrength password={password} />
           </div>
-          <label className="block">
-            <span className="mb-2 block text-sm font-bold text-[color:var(--color-heading)]">Confirm password*</span>
-            <input type="password" value={confirm} onChange={(e) => setConfirm(e.target.value)} required autoComplete="new-password"
-              className="w-full rounded-xl border border-input bg-background px-4 py-3.5 text-sm focus:border-primary focus:outline-none" />
-          </label>
+          <PasswordField
+            label="Confirm password"
+            value={confirm}
+            onChange={setConfirm}
+            required
+            autoComplete="new-password"
+          />
           <button disabled={loading} type="submit" className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-4 text-base font-semibold text-primary-foreground disabled:opacity-60">
             {loading ? (<><Spinner /> Saving…</>) : "Update password"}
           </button>

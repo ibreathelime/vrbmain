@@ -36,6 +36,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, []);
 
   const signOut = async () => {
+    try { sessionStorage.removeItem("vrbania.portal"); } catch {}
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();

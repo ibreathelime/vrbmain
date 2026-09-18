@@ -8,6 +8,7 @@ import { strongPassword } from "@/lib/password";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import { Spinner } from "@/components/Spinner";
 import { X } from "lucide-react";
+import { PasswordField } from "@/components/PasswordField";
 
 export const Route = createFileRoute("/brand/")({
   component: BrandEntry,
@@ -103,12 +104,13 @@ function BrandLogin() {
             className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm focus:border-primary focus:outline-none" required />
         </label>
         <div>
-          <label className="block">
-            <span className="mb-1 block text-sm font-semibold">Password</span>
-            <input type="password" value={password} onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === "signin" ? "current-password" : "new-password"}
-              className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm focus:border-primary focus:outline-none" required />
-          </label>
+          <PasswordField
+            label="Password"
+            value={password}
+            onChange={setPassword}
+            autoComplete={mode === "signin" ? "current-password" : "new-password"}
+            required
+          />
           {mode === "signup" && <PasswordStrength password={password} />}
         </div>
         <button disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3.5 text-sm font-semibold text-primary-foreground disabled:opacity-60">

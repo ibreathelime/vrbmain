@@ -35,10 +35,11 @@ function SearchPage() {
   const [brandFilter, setBrandFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>(search.category || "all");
   const [openSheet, setOpenSheet] = useState<"sort" | "filter" | null>(null);
-  const [searchActive, setSearchActive] = useState(true);
+  const [searchActive, setSearchActive] = useState(false);
 
   useEffect(() => {
     setCategoryFilter(search.category || "all");
+    setSearchActive(false);
   }, [search.category]);
 
   const results = useMemo(() => {
@@ -72,7 +73,6 @@ function SearchPage() {
               className={`size-4 transition-transform duration-200 ${searchActive ? "scale-110 text-primary" : "text-muted-foreground"}`}
             />
             <input
-              autoFocus
               value={q}
               onChange={(e) => setQ(e.target.value)}
               onFocus={() => setSearchActive(true)}

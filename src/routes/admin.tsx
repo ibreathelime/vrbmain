@@ -27,6 +27,35 @@ function AdminLayout() {
   }, [loading, user, navigate, isLoginRoute]);
 
   useEffect(() => setOpen(false), [pathname]);
+  useEffect(() => {
+    if (user && typeof window !== "undefined") sessionStorage.setItem("vrbania.portal", "admin");
+  }, [user]);
+
+  const portalHint = typeof window !== "undefined" ? sessionStorage.getItem("vrbania.portal") : null;
+  if (portalHint && portalHint !== "admin") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-5 py-10 text-center">
+        <div className="max-w-sm rounded-2xl border border-border bg-surface p-6">
+          <Shield className="mx-auto mb-4 size-8 text-primary" />
+          <h1 className="text-xl font-bold">Switch accounts first</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Sign out of your current session before opening the super admin area.
+          </p>
+          <button
+            type="button"
+            onClick={async () => {
+              await signOut();
+              sessionStorage.setItem("vrbania.portal", "admin");
+              navigate({ to: "/admin/login" });
+            }}
+            className="mt-5 w-full rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
+          >
+            Sign out & continue
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (isLoginRoute) return <Outlet />;
   if (loading) return <div className="p-8 text-sm text-muted-foreground">Loading…</div>;
@@ -56,7 +85,7 @@ function AdminLayout() {
             {user.email}
           </span>
           <button
-            onClick={async () => { await signOut(); navigate({ to: "/admin/login" }); }}
+            onClick={async () => { await signOut(); sessionStorage.removeItem("vrbania.portal"); navigate({ to: "/admin/login" }); }}
             className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 text-xs font-semibold press"
           >
             <LogOut className="size-3.5" /> Sign out

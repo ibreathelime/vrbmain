@@ -99,23 +99,35 @@ function CheckoutPage() {
       } else {
         toast.message("Test mode — Paystack key not set. Skipping live charge.");
       }
-      localStorage.setItem(
-        "urbania.last-order",
-        JSON.stringify({
-          orderNumber,
-          subtotal,
-          shipping: shipping ?? 0,
-          tax: tax ?? 0,
-          total,
-          itemCount,
-          email: user.email,
-          address,
-          items,
-          paymentMethod: "Paystack",
-          paymentRef,
-          currency: "NGN",
-        }),
-      );
+      const orderRecord = {
+        orderNumber,
+        subtotal,
+        shipping: shipping ?? 0,
+        tax: tax ?? 0,
+        total,
+        itemCount,
+        email: user.email,
+        address,
+        items,
+        paymentMethod: "Paystack",
+        paymentRef,
+        currency: "NGN",
+        status: "Confirmed",
+        createdAt: new Date().toISOString(),
+      };
+
+      localStorage.setItem("urbania.last-order", JSON.stringify(orderRecord));
+
+      const previousOrders = (() => {
+        try {
+          const raw = localStorage.getItem("urbania.orders.v1");
+          return raw ? JSON.parse(raw) : [];
+        } catch {
+          return [];
+        }
+      })();
+
+      localStorage.setItem("urbania.orders.v1", JSON.stringify([orderRecord, ...previousOrders]));
       clear();
       navigate({ to: "/order-confirmation" });
     } finally {

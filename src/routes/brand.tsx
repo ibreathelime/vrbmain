@@ -41,6 +41,32 @@ function BrandLayout() {
     );
   }
 
+  const portalHint = typeof window !== "undefined" ? sessionStorage.getItem("vrbania.portal") : null;
+  if (portalHint && portalHint !== "brand") {
+    return (
+      <div className="flex min-h-screen items-center justify-center bg-background px-5 py-10 text-center">
+        <div className="max-w-sm rounded-2xl border border-border bg-surface p-6">
+          <Store className="mx-auto mb-4 size-8 text-primary" />
+          <h1 className="text-xl font-bold">Switch accounts first</h1>
+          <p className="mt-2 text-sm text-muted-foreground">
+            Sign out of your current session before opening the brand dashboard.
+          </p>
+          <button
+            type="button"
+            onClick={async () => {
+              await signOut();
+              sessionStorage.setItem("vrbania.portal", "brand");
+              navigate({ to: "/brand" });
+            }}
+            className="mt-5 w-full rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
+          >
+            Sign out & continue
+          </button>
+        </div>
+      </div>
+    );
+  }
+
   const nav = [
     { to: "/brand/dashboard" as const, label: "Dashboard", icon: LayoutDashboard },
     { to: "/brand/products" as const, label: "Products", icon: Package },
@@ -51,10 +77,15 @@ function BrandLayout() {
 
   const handleSignOut = async () => {
     await signOut();
+    if (typeof window !== "undefined") sessionStorage.removeItem("vrbania.portal");
     // Redirect to home — WelcomeModal will prompt buy/sell again
     try { sessionStorage.removeItem("vrbania.welcome.seen.v1"); } catch {}
     navigate({ to: "/" });
   };
+
+  useEffect(() => {
+    if (typeof window !== "undefined") sessionStorage.setItem("vrbania.portal", "brand");
+  }, []);
 
   return (
     <div className="min-h-screen bg-background">

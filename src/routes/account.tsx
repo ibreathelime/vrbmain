@@ -1,6 +1,7 @@
 import { createFileRoute, Link, useNavigate } from "@tanstack/react-router";
 import { MobileShell } from "@/components/MobileShell";
 import { useAuth } from "@/lib/auth-context";
+import { useEffect } from "react";
 import {
   ChevronRight,
   Package,
@@ -26,11 +27,42 @@ export const Route = createFileRoute("/account")({
 function AccountPage() {
   const { user, signOut, loading } = useAuth();
   const navigate = useNavigate();
+  const portalHint = typeof window !== "undefined" ? sessionStorage.getItem("vrbania.portal") : null;
+
+  useEffect(() => {
+    if (user) sessionStorage.setItem("vrbania.portal", "account");
+  }, [user]);
 
   if (loading) {
     return (
       <MobileShell showSearch={false}>
         <div className="p-6 text-center text-sm text-muted-foreground">Loading…</div>
+      </MobileShell>
+    );
+  }
+
+  if (portalHint && portalHint !== "account") {
+    return (
+      <MobileShell showSearch={false}>
+        <div className="px-5 py-10 text-center">
+          <div className="rounded-2xl border border-border bg-surface p-6">
+            <UserRound className="mx-auto mb-4 size-8 text-primary" />
+            <h1 className="text-xl font-bold">Switch accounts first</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Sign out of your current session before opening the user account area.
+            </p>
+            <button
+              type="button"
+              onClick={async () => {
+                await signOut();
+                navigate({ to: "/" });
+              }}
+              className="mt-5 w-full rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
+            >
+              Sign out & continue
+            </button>
+          </div>
+        </div>
       </MobileShell>
     );
   }
@@ -68,11 +100,11 @@ function AccountPage() {
 
   const name = (user.user_metadata?.full_name as string | undefined) ?? user.email ?? "Member";
   const items = [
-    { icon: Package, label: "Orders & Tracking", href: "/order-confirmation" },
+    { icon: Package, label: "Orders & Tracking", href: "/orders" },
     { icon: UserRound, label: "Edit Profile", href: "/account/profile" },
     { icon: MapPin, label: "Addresses", href: "/shipping" },
     { icon: LockKeyhole, label: "Change Password", href: "/account/password" },
-    { icon: HelpCircle, label: "Help & Support", href: "/forgot-password" },
+    { icon: HelpCircle, label: "Help & Support", href: "/help" },
     { icon: Trash2, label: "Delete Account", href: "/account/delete" },
   ];
 

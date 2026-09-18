@@ -43,7 +43,7 @@ function CartPage() {
 
   return (
     <MobileShell showSearch={false}>
-      <div className="px-5 pt-6 pb-36">
+      <div className="mx-auto max-w-[430px] px-5 pt-6 pb-36">
         <div className="mb-6">
           <h1 className="text-2xl font-bold tracking-tight">Cart</h1>
           <p className="mt-1 text-xs text-muted-foreground">

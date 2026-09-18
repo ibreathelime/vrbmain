@@ -7,6 +7,7 @@ import { z } from "zod";
 import { Spinner } from "@/components/Spinner";
 import { MobileShell } from "@/components/MobileShell";
 import { X } from "lucide-react";
+import { PasswordField } from "@/components/PasswordField";
 
 export const Route = createFileRoute("/sign-in")({
   validateSearch: (s: Record<string, unknown>) => ({
@@ -116,20 +117,14 @@ function SignInPage() {
               autoComplete="email"
             />
           </label>
-          <label className="block">
-            <span className="mb-2 block text-sm font-bold text-[color:var(--color-heading)]">
-              Password <span className="text-destructive">*</span>
-            </span>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-input bg-background px-4 py-3.5 text-sm focus:border-primary focus:ring-2 focus:ring-primary/20 focus:outline-none"
-              placeholder="••••••••"
-              required
-              autoComplete="current-password"
-            />
-          </label>
+          <PasswordField
+            label="Password"
+            value={password}
+            onChange={setPassword}
+            placeholder="••••••••"
+            required
+            autoComplete="current-password"
+          />
 
 
           <button

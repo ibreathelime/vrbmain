@@ -7,6 +7,7 @@ import { strongPassword } from "@/lib/password";
 import { PasswordStrength } from "@/components/PasswordStrength";
 import { Spinner } from "@/components/Spinner";
 import { MobileShell } from "@/components/MobileShell";
+import { PasswordField } from "@/components/PasswordField";
 import { PhoneInput } from "@/components/PhoneInput";
 import { X } from "lucide-react";
 
@@ -116,9 +117,8 @@ function SignUpPage() {
           </div>
 
           <div>
-            <Field
+            <PasswordField
               label="Password"
-              type="password"
               required
               value={password}
               onChange={setPassword}

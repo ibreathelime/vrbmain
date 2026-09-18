@@ -5,6 +5,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { strongPassword } from "@/lib/password";
 import { PasswordStrength } from "@/components/PasswordStrength";
+import { PasswordField } from "@/components/PasswordField";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/account/password")({
@@ -60,29 +61,17 @@ function AccountPasswordPage() {
               </p>
             </div>
           </div>
-          <label className="block">
-            <span className="mb-2 block text-sm font-bold text-[color:var(--color-heading)]">
-              New password
-            </span>
-            <input
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              className="w-full rounded-xl border border-input bg-background px-4 py-3.5 text-sm focus:border-primary focus:outline-none"
-            />
-          </label>
+          <PasswordField
+            label="New password"
+            value={password}
+            onChange={setPassword}
+          />
           <PasswordStrength password={password} />
-          <label className="block">
-            <span className="mb-2 block text-sm font-bold text-[color:var(--color-heading)]">
-              Confirm password
-            </span>
-            <input
-              type="password"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              className="w-full rounded-xl border border-input bg-background px-4 py-3.5 text-sm focus:border-primary focus:outline-none"
-            />
-          </label>
+          <PasswordField
+            label="Confirm password"
+            value={confirm}
+            onChange={setConfirm}
+          />
         </div>
       </div>
 

@@ -3,7 +3,7 @@ import { MobileShell } from "@/components/MobileShell";
 import { brands as staticBrands } from "@/lib/data";
 import { VerifiedBadge } from "@/components/VerifiedBadge";
 import { useMemo, useState } from "react";
-import { LayoutGrid, List } from "lucide-react";
+import { ArrowLeft, LayoutGrid, List } from "lucide-react";
 import { listPublicBrands } from "@/lib/brand.functions";
 
 type BrandRow = { slug: string; name: string; logo: string | null; verified: boolean };
@@ -55,8 +55,11 @@ function BrandsIndex() {
   return (
     <MobileShell>
       <div className="px-5">
-        <div className="mb-5 flex items-end justify-between">
-          <div>
+        <div className="mb-4 flex items-center gap-3 pt-4">
+          <button onClick={() => history.back()} className="p-1" aria-label="Back">
+            <ArrowLeft className="size-6" strokeWidth={1.75} />
+          </button>
+          <div className="flex-1">
             <h1 className="text-2xl font-bold tracking-tight">Brands</h1>
             <p className="text-xs text-muted-foreground">{sorted.length} verified brands</p>
           </div>
