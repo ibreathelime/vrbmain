@@ -14,10 +14,16 @@ export const Route = createFileRoute("/account/profile")({
 });
 
 function AccountProfilePage() {
-  const { user } = useAuth();
+  const { user, signOut } = useAuth();
+  const portalHint = typeof window !== "undefined" ? sessionStorage.getItem("vrbania.portal") : null;
   const fetchProfile = useServerFn(getMyProfile);
   const saveProfile = useServerFn(updateMyProfile);
   const qc = useQueryClient();
+
+  useEffect(() => {
+    if (user) sessionStorage.setItem("vrbania.portal", "account");
+  }, [user]);
+
   const profileQ = useQuery({
     queryKey: ["my-profile"],
     queryFn: () => fetchProfile(),
@@ -43,6 +49,31 @@ function AccountProfilePage() {
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  if (portalHint && portalHint !== "account") {
+    return (
+      <MobileShell showSearch={false}>
+        <div className="px-5 py-10 text-center">
+          <div className="rounded-2xl border border-border bg-surface p-6">
+            <h1 className="text-xl font-bold">Switch accounts first</h1>
+            <p className="mt-2 text-sm text-muted-foreground">
+              Sign out of your current session before opening the user account area.
+            </p>
+            <button
+              type="button"
+              onClick={async () => {
+                await signOut();
+                window.location.href = "/";
+              }}
+              className="mt-5 w-full rounded-full bg-primary px-4 py-3 text-sm font-semibold text-primary-foreground"
+            >
+              Sign out & continue
+            </button>
+          </div>
+        </div>
+      </MobileShell>
+    );
+  }
 
   if (!user) {
     return (

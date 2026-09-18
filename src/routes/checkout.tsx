@@ -137,7 +137,7 @@ function CheckoutPage() {
 
   return (
     <MobileShell showSearch={false} hideTabs>
-      <div className="px-5 pt-4 pb-32">
+      <div className="w-full px-5 pt-4 pb-32">
         <div className="relative mb-5 flex items-center justify-center">
           <button onClick={() => history.back()} className="absolute left-0 p-1" aria-label="Back">
             <ArrowLeft className="size-6" strokeWidth={1.75} />
