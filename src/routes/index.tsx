@@ -79,9 +79,9 @@ function HorizontalRail({ title, items }: { title: string; items: typeof product
   return (
     <section className="mt-8">
       <h2 className="mb-4 px-5 text-lg font-bold tracking-tight">{title}</h2>
-      <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+      <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-pl-5 px-5 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {items.map((p) => (
-          <div key={p.id} className={`${CARD_W} shrink-0 snap-start`}>
+          <div key={p.id} className={`${CARD_W} shrink-0 snap-start first:ml-0`}>
             <ProductCard product={p} />
           </div>
         ))}

@@ -19,9 +19,9 @@ function CategoriesPage() {
   const limited = products.filter((p) => p.availability === "made_to_order");
   return (
     <MobileShell>
-      <section className="px-5">
+      <section>
         <SectionHeader title="Limited Edition" />
-        <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+        <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-pl-5 px-5 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {limited.map((p) => (
             <div key={p.id} className={`${CARD_W} shrink-0 snap-start`}>
               <ProductCard product={p} />
@@ -30,23 +30,25 @@ function CategoriesPage() {
         </div>
       </section>
 
-      <section className="mt-8 px-5">
+      <section className="mt-8">
         <SectionHeader title="Brands" href="/brands" />
-        <Link
-          to="/brands"
-          className="block rounded-2xl bg-surface px-5 py-4 text-sm font-medium text-foreground press"
-        >
-          Browse all verified brands alphabetically →
-        </Link>
+        <div className="px-5">
+          <Link
+            to="/brands"
+            className="block rounded-2xl bg-surface px-5 py-4 text-sm font-medium text-foreground press"
+          >
+            Browse all verified brands alphabetically →
+          </Link>
+        </div>
       </section>
 
       {categories.map((c) => {
         const items = productsByCategory(c.slug);
         if (items.length === 0) return null;
         return (
-          <section key={c.slug} className="mt-8 px-5">
+          <section key={c.slug} className="mt-8">
             <SectionHeader title={c.name} href="/search" search={{ category: c.slug }} />
-            <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-pl-5 px-5 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {items.map((p) => (
                 <div key={p.id} className={`${CARD_W} shrink-0 snap-start`}>
                   <ProductCard product={p} />
@@ -70,7 +72,7 @@ function SectionHeader({
   search?: { category?: string };
 }) {
   return (
-    <div className="mb-4 flex items-end justify-between">
+    <div className="mb-4 flex items-end justify-between px-5">
       <h2 className="text-lg font-bold tracking-tight">{title}</h2>
       <Link to={href} search={search} className="text-sm font-medium text-primary underline">
         See All

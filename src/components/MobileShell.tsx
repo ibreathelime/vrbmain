@@ -4,6 +4,9 @@ import type { ReactNode } from "react";
 import { useCart } from "@/lib/cart-context";
 import { CurrencyToggle } from "@/components/CurrencyToggle";
 import { useAuth } from "@/lib/auth-context";
+import { useServerFn } from "@tanstack/react-start";
+import { useQuery } from "@tanstack/react-query";
+import { getMyProfile } from "@/lib/account.functions";
 import { useEffect, useRef, useState } from "react";
 
 
@@ -27,12 +30,21 @@ export function MobileShell({
   const navigate = useNavigate();
   const { count } = useCart();
   const { user } = useAuth();
+  const fetchProfile = useServerFn(getMyProfile);
+  const profileQ = useQuery({
+    queryKey: ["my-profile"],
+    queryFn: () => fetchProfile(),
+    enabled: !!user,
+    staleTime: 30_000,
+  });
   const hideCartSearch = pathname.startsWith("/account") || pathname.startsWith("/bag");
   const showHeaderSearch = showSearch && !hideCartSearch;
-  const firstName =
-    (user?.user_metadata?.full_name as string | undefined)?.split(" ")[0] ||
-    user?.email?.split("@")[0] ||
+  const profileName =
+    profileQ.data?.profile?.full_name ||
+    (user?.user_metadata?.full_name as string | undefined) ||
+    user?.email ||
     null;
+  const firstName = profileName?.split(/\s+/)[0] || null;
   const [cartPulse, setCartPulse] = useState(false);
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
   const dragRef = useRef<{ startX: number; dx: number } | null>(null);

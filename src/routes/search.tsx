@@ -114,7 +114,7 @@ function SearchPage() {
                   key={b.slug}
                   to="/brands/$slug"
                   params={{ slug: b.slug }}
-                  className="w-28 shrink-0"
+                  className="w-28 shrink-0 first:ml-0"
                 >
                   <div className="aspect-square overflow-hidden rounded-2xl bg-black">
                     <img src={b.logo} alt={b.name} className="block size-full object-cover" />

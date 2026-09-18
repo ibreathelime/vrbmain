@@ -3,6 +3,7 @@ import { MobileShell } from "@/components/MobileShell";
 import { useServerFn } from "@tanstack/react-start";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { getMyProfile, updateMyProfile } from "@/lib/account.functions";
+import { useAuth } from "@/lib/auth-context";
 import { useEffect, useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { toast } from "sonner";
@@ -13,10 +14,16 @@ export const Route = createFileRoute("/account/profile")({
 });
 
 function AccountProfilePage() {
+  const { user } = useAuth();
   const fetchProfile = useServerFn(getMyProfile);
   const saveProfile = useServerFn(updateMyProfile);
   const qc = useQueryClient();
-  const profileQ = useQuery({ queryKey: ["my-profile"], queryFn: () => fetchProfile() });
+  const profileQ = useQuery({
+    queryKey: ["my-profile"],
+    queryFn: () => fetchProfile(),
+    enabled: !!user,
+    retry: 1,
+  });
   const [form, setForm] = useState({ full_name: "", phone: "" });
 
   useEffect(() => {
@@ -36,6 +43,32 @@ function AccountProfilePage() {
     },
     onError: (e: Error) => toast.error(e.message),
   });
+
+  if (!user) {
+    return (
+      <MobileShell showSearch={false}>
+        <div className="px-5 py-10 text-center text-sm text-muted-foreground">Please sign in to edit your profile.</div>
+      </MobileShell>
+    );
+  }
+
+  if (profileQ.isLoading) {
+    return (
+      <MobileShell showSearch={false}>
+        <div className="px-5 py-10 text-center text-sm text-muted-foreground">Loading profile…</div>
+      </MobileShell>
+    );
+  }
+
+  if (profileQ.isError) {
+    return (
+      <MobileShell showSearch={false}>
+        <div className="px-5 py-10 text-center text-sm text-muted-foreground">
+          We couldn’t load your profile right now. Please try again.
+        </div>
+      </MobileShell>
+    );
+  }
 
   return (
     <MobileShell showSearch={false}>
