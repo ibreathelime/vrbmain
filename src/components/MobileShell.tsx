@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Home, LayoutGrid, User, Search, ShoppingBag, Plus, X } from "lucide-react";
+import { Home, LayoutGrid, User, Search, ShoppingBag, X } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCart } from "@/lib/cart-context";
 import { CurrencyToggle } from "@/components/CurrencyToggle";
@@ -86,12 +86,8 @@ export function MobileShell({
                 aria-label="Cart"
               >
                 <ShoppingBag className="size-6" strokeWidth={1.75} />
-                <Plus
-                  className="absolute -right-1.5 -top-1.5 size-3.5 rounded-full bg-background text-primary"
-                  strokeWidth={2.5}
-                />
                 {count > 0 && (
-                  <span className="absolute -right-0.5 -top-0.5 min-w-[18px] rounded-full bg-primary px-1 py-0.5 text-center text-[10px] font-bold leading-none text-primary-foreground">
+                  <span className="absolute -right-1.5 -top-1.5 min-w-[18px] rounded-full bg-primary px-1 py-0.5 text-center text-[10px] font-bold leading-none text-primary-foreground">
                     {count}
                   </span>
                 )}
@@ -105,7 +101,7 @@ export function MobileShell({
         </main>
 
         {!hideTabs && (
-          <nav className="fixed bottom-0 left-1/2 z-50 flex w-full max-w-[430px] -translate-x-1/2 items-center justify-between border-t border-border bg-background px-4 pb-6 pt-3">
+          <nav className="fixed bottom-0 left-1/2 z-50 grid w-full max-w-[430px] -translate-x-1/2 grid-cols-4 items-center border-t border-border bg-background px-2 pb-[max(env(safe-area-inset-bottom),1rem)] pt-2">
             {tabs.map((t) => {
               const active = t.to === "/" ? pathname === "/" : pathname.startsWith(t.to);
               const Icon = t.icon;
@@ -113,12 +109,12 @@ export function MobileShell({
                 <Link
                   key={t.to}
                   to={t.to}
-                  className={`flex flex-1 flex-col items-center gap-1 ${
+                  className={`flex h-14 flex-col items-center justify-center gap-1 rounded-xl ${
                     active ? "text-primary" : "text-muted-foreground"
                   }`}
                 >
-                  <Icon className="size-6" strokeWidth={1.75} />
-                  <span className="text-[11px] font-medium">{t.label}</span>
+                  <Icon className="size-5" strokeWidth={1.75} />
+                  <span className="text-[10px] font-medium leading-none">{t.label}</span>
                 </Link>
               );
             })}

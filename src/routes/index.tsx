@@ -63,7 +63,7 @@ function HomePage() {
               </span>
             </div>
             <div className="w-32 shrink-0 overflow-hidden rounded-xl bg-white/10">
-              <img src={ftyBrand.logo} alt={`${ftyBrand.name} campaign mark`} className="size-full object-cover" />
+              <img src={ftyBrand.logo} alt={`${ftyBrand.name} campaign mark`} className="block size-full object-cover" />
             </div>
           </div>
         </Link>
@@ -79,7 +79,7 @@ function HorizontalRail({ title, items }: { title: string; items: typeof product
   return (
     <section className="mt-8">
       <h2 className="mb-4 px-5 text-lg font-bold tracking-tight">{title}</h2>
-      <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto pb-2 pl-5 pr-16">
+      <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-2 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
         {items.map((p) => (
           <div key={p.id} className={`${CARD_W} shrink-0 snap-start`}>
             <ProductCard product={p} />

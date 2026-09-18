@@ -108,7 +108,7 @@ function SearchPage() {
         {!showResults && (
           <>
             <h2 className="mb-3 text-base font-bold">Brands</h2>
-            <div className="no-scrollbar -mx-5 mb-6 flex gap-4 overflow-x-auto px-5">
+            <div className="no-scrollbar mb-6 flex gap-4 overflow-x-auto px-5 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {brands.map((b) => (
                 <Link
                   key={b.slug}
@@ -117,7 +117,7 @@ function SearchPage() {
                   className="w-28 shrink-0"
                 >
                   <div className="aspect-square overflow-hidden rounded-2xl bg-black">
-                    <img src={b.logo} alt={b.name} className="size-full object-cover" />
+                    <img src={b.logo} alt={b.name} className="block size-full object-cover" />
                   </div>
                   <p className="mt-2 text-center text-xs font-bold">{b.name}</p>
                 </Link>

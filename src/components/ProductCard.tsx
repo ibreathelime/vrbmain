@@ -51,7 +51,7 @@ export function ProductCard({
           width={600}
           height={600}
           loading="lazy"
-          className="size-full object-cover"
+          className="block size-full object-cover"
         />
       </div>
       <div className="flex items-start justify-between gap-2">

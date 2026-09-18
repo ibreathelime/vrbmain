@@ -21,7 +21,7 @@ function CategoriesPage() {
     <MobileShell>
       <section className="px-5">
         <SectionHeader title="Limited Edition" />
-        <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 pr-16">
+        <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
           {limited.map((p) => (
             <div key={p.id} className={`${CARD_W} shrink-0 snap-start`}>
               <ProductCard product={p} />
@@ -46,7 +46,7 @@ function CategoriesPage() {
         return (
           <section key={c.slug} className="mt-8 px-5">
             <SectionHeader title={c.name} href="/search" search={{ category: c.slug }} />
-            <div className="no-scrollbar -mx-5 flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 pr-16">
+            <div className="no-scrollbar flex snap-x snap-mandatory gap-4 overflow-x-auto px-5 pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
               {items.map((p) => (
                 <div key={p.id} className={`${CARD_W} shrink-0 snap-start`}>
                   <ProductCard product={p} />
