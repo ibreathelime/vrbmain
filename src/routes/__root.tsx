@@ -15,8 +15,57 @@ import { CurrencyProvider } from "@/lib/currency-context";
 import { Toaster } from "@/components/ui/sonner";
 import { WelcomeModal } from "@/components/WelcomeModal";
 import { AppInstallPrompt } from "@/components/AppInstallPrompt";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
+
+function CookieConsent() {
+  const [visible, setVisible] = useState(false);
+
+  useEffect(() => {
+    const accepted = localStorage.getItem("vrbania.cookies.accepted");
+    setVisible(!accepted);
+  }, []);
+
+  if (!visible) return null;
+
+  return (
+    <div className="fixed inset-x-0 bottom-0 z-50 border-t border-border bg-background/95 px-4 py-3 shadow-[0_-16px_36px_-24px_rgba(15,23,42,0.35)] backdrop-blur-md">
+      <div className="mx-auto flex max-w-[430px] flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div className="min-w-0 flex-1">
+          <p className="text-sm font-semibold text-[color:var(--color-heading)]">
+            Cookies & privacy
+          </p>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+            We use cookies to remember your cart, keep your session active, and improve app
+            experience.
+          </p>
+        </div>
+        <div className="flex items-center gap-2">
+          <button
+            type="button"
+            onClick={() => {
+              localStorage.setItem("vrbania.cookies.accepted", "true");
+              setVisible(false);
+            }}
+            className="rounded-full bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground"
+          >
+            Accept
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              localStorage.setItem("vrbania.cookies.accepted", "dismissed");
+              setVisible(false);
+            }}
+            className="rounded-full border border-border bg-background px-4 py-2 text-xs font-semibold text-foreground"
+          >
+            Later
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function NotFoundComponent() {
   return (
@@ -170,6 +219,7 @@ function RootComponent() {
             <Outlet />
             <WelcomeModal />
             <AppInstallPrompt />
+            <CookieConsent />
             <Toaster />
           </CartProvider>
         </CurrencyProvider>

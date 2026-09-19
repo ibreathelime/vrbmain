@@ -13,12 +13,18 @@ export function WelcomeModal() {
     if (pathname !== "/") return;
     try {
       if (sessionStorage.getItem(KEY)) return;
-    } catch {}
+    } catch (error) {
+      console.warn("Welcome modal storage unavailable", error);
+    }
     setOpen(true);
   }, [pathname]);
 
   const dismiss = () => {
-    try { sessionStorage.setItem(KEY, "1"); } catch {}
+    try {
+      sessionStorage.setItem(KEY, "1");
+    } catch (error) {
+      console.warn("Welcome modal storage unavailable", error);
+    }
     setOpen(false);
   };
 
@@ -62,7 +68,10 @@ export function WelcomeModal() {
             Shop Streetwear
           </button>
           <button
-            onClick={() => { dismiss(); navigate({ to: "/brand" }); }}
+            onClick={() => {
+              dismiss();
+              navigate({ to: "/brand" });
+            }}
             className="block w-full rounded-full border-2 border-foreground py-3.5 text-sm font-semibold text-foreground press"
           >
             Sell on vrbania

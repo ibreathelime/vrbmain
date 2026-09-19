@@ -26,14 +26,18 @@ function detectDefault(): Currency {
     const tz = Intl.DateTimeFormat().resolvedOptions().timeZone || "";
     if (/Africa\/Lagos|Africa\//.test(tz)) return "NGN";
     if (/America|Europe|Asia/.test(tz)) return "USD";
-  } catch { /* ignore */ }
+  } catch {
+    /* ignore */
+  }
   return "NGN";
 }
 
 export function CurrencyProvider({ children }: { children: ReactNode }) {
   const [currency, setCurrencyState] = useState<Currency>("NGN");
 
-  useEffect(() => { setCurrencyState(detectDefault()); }, []);
+  useEffect(() => {
+    setCurrencyState(detectDefault());
+  }, []);
 
   const setCurrency = (c: Currency) => {
     setCurrencyState(c);
@@ -44,10 +48,18 @@ export function CurrencyProvider({ children }: { children: ReactNode }) {
     if (currency === "USD") {
       // Base unit ~= NGN/133 ≈ realistic USD streetwear price
       const usd = baseAmount / 12; // 1390 -> ~$116
-      return new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 }).format(usd);
+      return new Intl.NumberFormat("en-US", {
+        style: "currency",
+        currency: "USD",
+        maximumFractionDigits: 0,
+      }).format(usd);
     }
     const ngn = Math.round(baseAmount * USD_TO_NGN);
-    return new Intl.NumberFormat("en-NG", { style: "currency", currency: "NGN", maximumFractionDigits: 0 }).format(ngn);
+    return new Intl.NumberFormat("en-NG", {
+      style: "currency",
+      currency: "NGN",
+      maximumFractionDigits: 0,
+    }).format(ngn);
   };
 
   return (

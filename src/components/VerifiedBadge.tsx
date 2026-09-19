@@ -1,6 +1,12 @@
 import { Check } from "lucide-react";
 
-export function VerifiedBadge({ className = "", size = "sm" }: { className?: string; size?: "xs" | "sm" | "md" }) {
+export function VerifiedBadge({
+  className = "",
+  size = "sm",
+}: {
+  className?: string;
+  size?: "xs" | "sm" | "md";
+}) {
   const dims = size === "xs" ? "size-3" : size === "md" ? "size-4" : "size-3.5";
   const icon = size === "xs" ? "size-2" : size === "md" ? "size-3" : "size-2.5";
   return (

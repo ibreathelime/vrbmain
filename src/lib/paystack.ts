@@ -53,8 +53,7 @@ export const PAYSTACK_PUBLIC_KEY_INLINE = "" as string;
 
 export function getPaystackKey(): string | null {
   const fromEnv =
-    (typeof import.meta !== "undefined" && (import.meta as any).env?.VITE_PAYSTACK_PUBLIC_KEY) ||
-    null;
+    (typeof import.meta !== "undefined" && import.meta.env?.VITE_PAYSTACK_PUBLIC_KEY) || null;
   const key = (fromEnv || PAYSTACK_PUBLIC_KEY_INLINE || "").trim();
   if (!key || !/^pk_(test|live)_/.test(key)) return null;
   return key;
@@ -71,42 +70,48 @@ export function chargeWithPaystack(input: PaystackChargeInput): Promise<{
   reference: string;
   status: "success" | "cancelled";
 }> {
-  return new Promise(async (resolve, reject) => {
-    const key = getPaystackKey();
-    if (!key) {
-      reject(new Error("Paystack is not configured. Ask the site owner to add VITE_PAYSTACK_PUBLIC_KEY."));
-      return;
-    }
-    try {
-      await loadScript();
-    } catch (e) {
-      reject(e as Error);
-      return;
-    }
-    const Ctor = window.PaystackPop as unknown as PaystackConstructor | undefined;
-    if (!Ctor) {
-      reject(new Error("Paystack SDK unavailable"));
-      return;
-    }
-    let settled = false;
-    const handle = new Ctor({
-      key,
-      email: input.email,
-      amount: Math.max(50, Math.round(input.amountNaira * 100)), // kobo
-      currency: "NGN",
-      ref: input.reference,
-      metadata: input.metadata,
-      onSuccess: (tx) => {
-        if (settled) return;
-        settled = true;
-        resolve({ reference: tx.reference, status: "success" });
-      },
-      onCancel: () => {
-        if (settled) return;
-        settled = true;
-        resolve({ reference: input.reference ?? "", status: "cancelled" });
-      },
-    });
-    handle.openIframe();
+  return new Promise((resolve, reject) => {
+    void (async () => {
+      const key = getPaystackKey();
+      if (!key) {
+        reject(
+          new Error(
+            "Paystack is not configured. Ask the site owner to add VITE_PAYSTACK_PUBLIC_KEY.",
+          ),
+        );
+        return;
+      }
+      try {
+        await loadScript();
+      } catch (e) {
+        reject(e as Error);
+        return;
+      }
+      const Ctor = window.PaystackPop as unknown as PaystackConstructor | undefined;
+      if (!Ctor) {
+        reject(new Error("Paystack SDK unavailable"));
+        return;
+      }
+      let settled = false;
+      const handle = new Ctor({
+        key,
+        email: input.email,
+        amount: Math.max(50, Math.round(input.amountNaira * 100)), // kobo
+        currency: "NGN",
+        ref: input.reference,
+        metadata: input.metadata,
+        onSuccess: (tx) => {
+          if (settled) return;
+          settled = true;
+          resolve({ reference: tx.reference, status: "success" });
+        },
+        onCancel: () => {
+          if (settled) return;
+          settled = true;
+          resolve({ reference: input.reference ?? "", status: "cancelled" });
+        },
+      });
+      handle.openIframe();
+    })();
   });
 }

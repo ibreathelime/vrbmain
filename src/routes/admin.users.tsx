@@ -1,19 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListUsers, adminGrantRole, adminRevokeRole, adminGrantAdminByEmail, checkIsAdmin } from "@/lib/admin.functions";
+import {
+  adminListUsers,
+  adminGrantRole,
+  adminRevokeRole,
+  adminGrantAdminByEmail,
+  checkIsAdmin,
+} from "@/lib/admin.functions";
 import { toast } from "sonner";
 import { Spinner } from "@/components/Spinner";
 import { Plus, X, ShieldPlus } from "lucide-react";
 import { useState } from "react";
-
 
 export const Route = createFileRoute("/admin/users")({
   component: AdminUsers,
 });
 
 const ROLES = ["consumer", "brand_owner", "rider", "admin"] as const;
-type Role = typeof ROLES[number];
+type Role = (typeof ROLES)[number];
 
 function AdminUsers() {
   const fetchAdmin = useServerFn(checkIsAdmin);
@@ -25,7 +30,6 @@ function AdminUsers() {
   const [search, setSearch] = useState("");
   const [inviteEmail, setInviteEmail] = useState("");
 
-
   const adminQ = useQuery({ queryKey: ["is-admin"], queryFn: () => fetchAdmin() });
   const usersQ = useQuery({
     queryKey: ["admin-users"],
@@ -35,12 +39,18 @@ function AdminUsers() {
 
   const grantMut = useMutation({
     mutationFn: (vars: { user_id: string; role: Role }) => grant({ data: vars }),
-    onSuccess: () => { toast.success("Role granted"); qc.invalidateQueries({ queryKey: ["admin-users"] }); },
+    onSuccess: () => {
+      toast.success("Role granted");
+      qc.invalidateQueries({ queryKey: ["admin-users"] });
+    },
     onError: (e: Error) => toast.error(e.message),
   });
   const revokeMut = useMutation({
     mutationFn: (vars: { user_id: string; role: Role }) => revoke({ data: vars }),
-    onSuccess: () => { toast.success("Role removed"); qc.invalidateQueries({ queryKey: ["admin-users"] }); },
+    onSuccess: () => {
+      toast.success("Role removed");
+      qc.invalidateQueries({ queryKey: ["admin-users"] });
+    },
     onError: (e: Error) => toast.error(e.message),
   });
   const grantAdminMut = useMutation({
@@ -53,16 +63,22 @@ function AdminUsers() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-
   if (!adminQ.data?.isAdmin) {
     return <p className="text-sm text-muted-foreground">Admins only.</p>;
   }
-  if (usersQ.isLoading) return <p className="text-sm text-muted-foreground"><Spinner /> Loading users…</p>;
+  if (usersQ.isLoading)
+    return (
+      <p className="text-sm text-muted-foreground">
+        <Spinner /> Loading users…
+      </p>
+    );
 
   const users = (usersQ.data?.users ?? []).filter((u) => {
     if (!search) return true;
     const q = search.toLowerCase();
-    return (u.email ?? "").toLowerCase().includes(q) || (u.full_name ?? "").toLowerCase().includes(q);
+    return (
+      (u.email ?? "").toLowerCase().includes(q) || (u.full_name ?? "").toLowerCase().includes(q)
+    );
   });
 
   return (
@@ -106,7 +122,6 @@ function AdminUsers() {
         </button>
       </form>
 
-
       <div className="overflow-hidden rounded-2xl border border-border bg-background">
         <table className="w-full text-sm">
           <thead className="bg-surface text-left text-xs uppercase tracking-wider text-muted-foreground">
@@ -122,7 +137,9 @@ function AdminUsers() {
                 <td className="px-4 py-3">
                   <p className="font-semibold text-foreground">{u.full_name || "—"}</p>
                   <p className="text-xs text-muted-foreground">{u.email}</p>
-                  <p className="mt-0.5 text-[10px] text-muted-foreground">{new Date(u.created_at).toLocaleDateString()}</p>
+                  <p className="mt-0.5 text-[10px] text-muted-foreground">
+                    {new Date(u.created_at).toLocaleDateString()}
+                  </p>
                 </td>
                 <td className="px-4 py-3">
                   <div className="flex flex-wrap gap-1.5">
@@ -130,10 +147,15 @@ function AdminUsers() {
                       <span className="text-xs text-muted-foreground">No roles</span>
                     ) : (
                       u.roles.map((r) => (
-                        <span key={r} className="inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold">
+                        <span
+                          key={r}
+                          className="inline-flex items-center gap-1 rounded-full bg-surface px-2 py-0.5 text-[11px] font-semibold"
+                        >
                           {r}
                           <button
-                            onClick={() => revokeMut.mutate({ user_id: u.user_id, role: r as Role })}
+                            onClick={() =>
+                              revokeMut.mutate({ user_id: u.user_id, role: r as Role })
+                            }
                             aria-label={`Remove ${r}`}
                             className="rounded-full p-0.5 text-muted-foreground hover:bg-destructive/10 hover:text-destructive"
                           >
@@ -155,9 +177,13 @@ function AdminUsers() {
                       className="rounded-full border border-border bg-background px-2 py-1 text-xs"
                       defaultValue=""
                     >
-                      <option value="" disabled>+ Add role</option>
+                      <option value="" disabled>
+                        + Add role
+                      </option>
                       {ROLES.filter((r) => !u.roles.includes(r)).map((r) => (
-                        <option key={r} value={r}>{r}</option>
+                        <option key={r} value={r}>
+                          {r}
+                        </option>
                       ))}
                     </select>
                   </div>
@@ -165,14 +191,19 @@ function AdminUsers() {
               </tr>
             ))}
             {users.length === 0 && (
-              <tr><td colSpan={3} className="px-4 py-8 text-center text-sm text-muted-foreground">No users found.</td></tr>
+              <tr>
+                <td colSpan={3} className="px-4 py-8 text-center text-sm text-muted-foreground">
+                  No users found.
+                </td>
+              </tr>
             )}
           </tbody>
         </table>
       </div>
 
       <p className="mt-4 flex items-center gap-1 text-xs text-muted-foreground">
-        <Plus className="size-3" /> Use the dropdown to grant a role. Removing the last admin is blocked.
+        <Plus className="size-3" /> Use the dropdown to grant a role. Removing the last admin is
+        blocked.
       </p>
     </div>
   );

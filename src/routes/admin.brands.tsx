@@ -1,12 +1,16 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { adminListBrands, adminSetBrandFlags, adminSeedStockBrands, checkIsAdmin } from "@/lib/admin.functions";
+import {
+  adminListBrands,
+  adminSetBrandFlags,
+  adminSeedStockBrands,
+  checkIsAdmin,
+} from "@/lib/admin.functions";
 import { toast } from "sonner";
 import { Spinner } from "@/components/Spinner";
 import { CheckCircle2, Store, Ban, Sparkles } from "lucide-react";
 import { useState } from "react";
-
 
 export const Route = createFileRoute("/admin/brands")({
   component: AdminBrands,
@@ -43,10 +47,13 @@ function AdminBrands() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-
   if (!adminQ.data?.isAdmin) return <p className="text-sm text-muted-foreground">Admins only.</p>;
   if (brandsQ.isLoading)
-    return <p className="text-sm text-muted-foreground"><Spinner /> Loading brands…</p>;
+    return (
+      <p className="text-sm text-muted-foreground">
+        <Spinner /> Loading brands…
+      </p>
+    );
 
   const brands = (brandsQ.data?.brands ?? []).filter((b) =>
     !search ? true : (b.name + (b.owner_email ?? "")).toLowerCase().includes(search.toLowerCase()),
@@ -77,7 +84,6 @@ function AdminBrands() {
           />
         </div>
       </div>
-
 
       <div className="overflow-hidden rounded-2xl border border-border bg-background">
         <table className="w-full text-sm">

@@ -33,7 +33,12 @@ function BrandsIndex() {
   const sorted = useMemo(() => {
     const map = new Map<string, BrandRow>();
     for (const b of staticBrands) {
-      map.set(b.slug, { slug: b.slug, name: b.name, logo: (b as any).logo ?? null, verified: b.verified });
+      map.set(b.slug, {
+        slug: b.slug,
+        name: b.name,
+        logo: b.logo ?? null,
+        verified: b.verified,
+      });
     }
     // Live brands override / add on top of static seeds
     for (const b of liveBrands) {

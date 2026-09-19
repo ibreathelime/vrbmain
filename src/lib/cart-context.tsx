@@ -34,13 +34,17 @@ export function CartProvider({ children }: { children: ReactNode }) {
     try {
       const raw = localStorage.getItem(KEY);
       if (raw) setItems(JSON.parse(raw));
-    } catch {}
+    } catch (error) {
+      console.warn("Cart storage unavailable", error);
+    }
   }, []);
 
   useEffect(() => {
     try {
       localStorage.setItem(KEY, JSON.stringify(items));
-    } catch {}
+    } catch (error) {
+      console.warn("Cart storage unavailable", error);
+    }
   }, [items]);
 
   const addItem = (item: CartItem) => {

@@ -55,12 +55,20 @@ function ProductPage() {
   const brand = getBrand(product.brandSlug);
   const hasSizes = product.sizes && product.sizes.length > 0;
   const defaultSize = hasSizes ? "" : "OS";
+  const gallery = (
+    product.images && product.images.length > 0 ? product.images : [product.image]
+  ).filter(Boolean);
+  const [selectedImage, setSelectedImage] = useState<string>(gallery[0] ?? product.image);
   const [qty, setQty] = useState(1);
   const [unitSizes, setUnitSizes] = useState<string[]>([defaultSize]);
   const [fitOpen, setFitOpen] = useState(false);
   const { addItem } = useCart();
   const navigate = useNavigate();
   const { format: formatPrice } = useCurrency();
+
+  useEffect(() => {
+    setSelectedImage(gallery[0] ?? product.image);
+  }, [gallery, product.image]);
 
   useEffect(() => {
     try {
@@ -132,8 +140,35 @@ function ProductPage() {
           <ArrowLeft className="size-6" strokeWidth={1.75} />
         </button>
 
-        <div className="aspect-square w-full overflow-hidden rounded-2xl bg-surface">
-          <img src={product.image} alt={product.name} className="size-full object-cover" />
+        <div className="space-y-3">
+          <div className="aspect-square w-full overflow-hidden rounded-2xl bg-surface">
+            <img src={selectedImage} alt={product.name} className="size-full object-cover" />
+          </div>
+
+          <div className="no-scrollbar flex gap-2 overflow-x-auto pb-1 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+            {gallery.map((img, index) => {
+              const active = img === selectedImage;
+              return (
+                <button
+                  key={`${img}-${index}`}
+                  type="button"
+                  onClick={() => setSelectedImage(img)}
+                  className={`relative h-16 w-16 shrink-0 overflow-hidden rounded-xl border bg-surface press ${
+                    active
+                      ? "border-foreground shadow-[0_0_0_2px_rgba(0,0,0,0.08)]"
+                      : "border-border"
+                  }`}
+                  aria-label={`View product image ${index + 1}`}
+                >
+                  <img
+                    src={img}
+                    alt={`${product.name} thumbnail ${index + 1}`}
+                    className="size-full object-cover"
+                  />
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         <div className="mt-4 space-y-3">
@@ -152,7 +187,9 @@ function ProductPage() {
             {brand?.verified && <VerifiedBadge size="xs" />}
           </div>
           <div className="flex items-center gap-3">
-            <p className="text-2xl font-bold text-[color:var(--color-price)]">{formatPrice(product.price)}</p>
+            <p className="text-2xl font-bold text-[color:var(--color-price)]">
+              {formatPrice(product.price)}
+            </p>
             <AvailabilityBadge
               availability={product.availability}
               leadTimeDays={product.leadTimeDays}

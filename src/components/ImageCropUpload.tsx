@@ -41,10 +41,14 @@ async function cropImage(file: File, area: Area) {
     );
 
     const blob = await new Promise<Blob>((resolve, reject) => {
-      canvas.toBlob((value) => {
-        if (value) resolve(value);
-        else reject(new Error("Could not save cropped image."));
-      }, file.type || "image/jpeg", 0.92);
+      canvas.toBlob(
+        (value) => {
+          if (value) resolve(value);
+          else reject(new Error("Could not save cropped image."));
+        },
+        file.type || "image/jpeg",
+        0.92,
+      );
     });
 
     return new File([blob], file.name, { type: blob.type || file.type || "image/jpeg" });
@@ -189,13 +193,21 @@ export function ImageCropUpload({
         {multiple && previewList.length > 1 ? (
           <div className="mt-3 grid grid-cols-4 gap-2">
             {previewList.map((url, index) => (
-              <img key={`${url}-${index}`} src={url} alt="" className="aspect-square w-full rounded-lg object-cover" />
+              <img
+                key={`${url}-${index}`}
+                src={url}
+                alt=""
+                className="aspect-square w-full rounded-lg object-cover"
+              />
             ))}
           </div>
         ) : null}
       </div>
 
-      <Dialog open={Boolean(currentFile && currentPreview)} onOpenChange={(open) => !open && resetPicker()}>
+      <Dialog
+        open={Boolean(currentFile && currentPreview)}
+        onOpenChange={(open) => !open && resetPicker()}
+      >
         <DialogContent className="max-w-[420px] rounded-3xl border-border p-0 overflow-hidden">
           <DialogHeader className="px-5 pt-5">
             <DialogTitle className="text-base font-bold">Crop image</DialogTitle>

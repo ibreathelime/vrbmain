@@ -7,12 +7,16 @@ import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
 import { toast } from "sonner";
 import { chargeWithPaystack, getPaystackKey } from "@/lib/paystack";
+import { splitOrderByBrand } from "@/lib/commerce";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
     meta: [
       { title: "Checkout — Vrbania" },
-      { name: "description", content: "Review your items, add delivery details, and complete your Vrbania order." },
+      {
+        name: "description",
+        content: "Review your items, add delivery details, and complete your Vrbania order.",
+      },
     ],
   }),
   component: CheckoutPage,
@@ -51,10 +55,14 @@ function CheckoutPage() {
   const hasAddress = Boolean(
     address?.street && address?.city && address?.state && address?.country,
   );
+  const serviceCharge = Math.round(subtotal * 0.03);
   const shipping = hasAddress && items.length ? 2500 : null;
   const tax = hasAddress ? Math.round(subtotal * 0.075) : null;
-  const total = subtotal + (shipping ?? 0) + (tax ?? 0);
+  const total = subtotal + (shipping ?? 0) + (tax ?? 0) + serviceCharge;
   const itemCount = items.reduce((s, i) => s + i.qty, 0);
+  const brandBreakdown = splitOrderByBrand(
+    items.map((item) => ({ brand: item.brand, qty: item.qty, unitPrice: item.unitPrice })),
+  );
 
   const handlePlace = async () => {
     if (!user) {
@@ -104,15 +112,18 @@ function CheckoutPage() {
         subtotal,
         shipping: shipping ?? 0,
         tax: tax ?? 0,
+        serviceCharge,
         total,
         itemCount,
         email: user.email,
         address,
         items,
+        brandBreakdown,
         paymentMethod: "Paystack",
         paymentRef,
         currency: "NGN",
         status: "Confirmed",
+        deliveryStage: "confirmed",
         createdAt: new Date().toISOString(),
       };
 
@@ -227,10 +238,11 @@ function CheckoutPage() {
                 <>
                   <SummaryRow label="Shipping" value={formatPrice(shipping ?? 0)} />
                   <SummaryRow label="Tax" value={formatPrice(tax ?? 0)} />
+                  <SummaryRow label="Service charge" value={formatPrice(serviceCharge)} muted />
                 </>
               ) : (
                 <p className="text-xs text-muted-foreground">
-                  Shipping and tax appear after you save a delivery address.
+                  Shipping, tax, and service charge appear after you save a delivery address.
                 </p>
               )}
             </div>
@@ -249,7 +261,7 @@ function CheckoutPage() {
             disabled={placing}
             className="block w-full rounded-full bg-primary py-4 text-center text-base font-semibold text-primary-foreground disabled:opacity-60"
           >
-              {placing ? "Processing order…" : "Place Order"}
+            {placing ? "Processing order…" : "Place Order"}
           </button>
         </div>
       )}

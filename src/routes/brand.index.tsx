@@ -18,11 +18,12 @@ function BrandEntry() {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
 
-  if (loading) return (
-    <div className="flex min-h-[60vh] items-center justify-center gap-2 text-sm text-muted-foreground">
-      <Spinner /> Loading…
-    </div>
-  );
+  if (loading)
+    return (
+      <div className="flex min-h-[60vh] items-center justify-center gap-2 text-sm text-muted-foreground">
+        <Spinner /> Loading…
+      </div>
+    );
 
   if (user) {
     if (typeof window !== "undefined") {
@@ -59,27 +60,42 @@ function BrandLogin() {
     e.preventDefault();
     const schema = mode === "signin" ? signInSchema : signUpSchema;
     const parsed = schema.safeParse({ email, password });
-    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0].message);
+      return;
+    }
     setLoading(true);
     const id = toast.loading(mode === "signin" ? "Signing you in…" : "Creating account…");
     try {
       if (mode === "signin") {
         const { error } = await supabase.auth.signInWithPassword({ email, password });
-        if (error) { toast.error(error.message || "Connection problem.", { id }); return; }
+        if (error) {
+          toast.error(error.message || "Connection problem.", { id });
+          return;
+        }
         toast.success("Welcome back", { id });
         navigate({ to: "/brand/dashboard" });
       } else {
         const { error } = await supabase.auth.signUp({
-          email, password,
+          email,
+          password,
           options: { emailRedirectTo: window.location.origin + "/brand" },
         });
-        if (error) { toast.error(error.message, { id }); return; }
-        toast.success("Check your inbox (and spam) for a confirmation link, then sign in.", { id, duration: 6000 });
+        if (error) {
+          toast.error(error.message, { id });
+          return;
+        }
+        toast.success("Check your inbox (and spam) for a confirmation link, then sign in.", {
+          id,
+          duration: 6000,
+        });
         setMode("signin");
       }
     } catch {
       toast.error("Couldn't reach the server.", { id });
-    } finally { setLoading(false); }
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -92,16 +108,25 @@ function BrandLogin() {
         <X className="size-5" strokeWidth={2} />
       </button>
 
-      <h1 className="mt-4 text-2xl font-bold">{mode === "signin" ? "Brand Sign In" : "Create Brand Account"}</h1>
+      <h1 className="mt-4 text-2xl font-bold">
+        {mode === "signin" ? "Brand Sign In" : "Create Brand Account"}
+      </h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Manage your verified brand on Vrbania — list ready-to-ship and made-to-order pieces, and fulfill orders.
+        Manage your verified brand on Vrbania — list ready-to-ship and made-to-order pieces, and
+        fulfill orders.
       </p>
 
       <form onSubmit={submit} className="mt-8 space-y-4">
         <label className="block">
           <span className="mb-1 block text-sm font-semibold">Email</span>
-          <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email"
-            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm focus:border-primary focus:outline-none" required />
+          <input
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            autoComplete="email"
+            className="w-full rounded-xl border border-input bg-background px-4 py-3 text-sm focus:border-primary focus:outline-none"
+            required
+          />
         </label>
         <div>
           <PasswordField
@@ -113,24 +138,46 @@ function BrandLogin() {
           />
           {mode === "signup" && <PasswordStrength password={password} />}
         </div>
-        <button disabled={loading} className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3.5 text-sm font-semibold text-primary-foreground disabled:opacity-60">
-          {loading ? (<><Spinner /> Working…</>) : (mode === "signin" ? "Sign In" : "Create Account")}
+        <button
+          disabled={loading}
+          className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3.5 text-sm font-semibold text-primary-foreground disabled:opacity-60"
+        >
+          {loading ? (
+            <>
+              <Spinner /> Working…
+            </>
+          ) : mode === "signin" ? (
+            "Sign In"
+          ) : (
+            "Create Account"
+          )}
         </button>
         {mode === "signin" && (
           <p className="text-center text-sm">
-            <Link to="/forgot-password" className="font-semibold text-primary underline-offset-2 hover:underline">Forgot password?</Link>
+            <Link
+              to="/forgot-password"
+              className="font-semibold text-primary underline-offset-2 hover:underline"
+            >
+              Forgot password?
+            </Link>
           </p>
         )}
       </form>
 
       <p className="mt-4 text-center text-sm">
         {mode === "signin" ? "New brand?" : "Already have an account?"}{" "}
-        <button onClick={() => setMode(mode === "signin" ? "signup" : "signin")} className="font-semibold text-primary underline">
+        <button
+          onClick={() => setMode(mode === "signin" ? "signup" : "signin")}
+          className="font-semibold text-primary underline"
+        >
           {mode === "signin" ? "Create one" : "Sign in"}
         </button>
       </p>
       <p className="mt-6 text-center text-xs text-muted-foreground">
-        Shopping for clothes? <Link to="/" className="underline">Go to consumer app</Link>
+        Shopping for clothes?{" "}
+        <Link to="/" className="underline">
+          Go to consumer app
+        </Link>
       </p>
     </div>
   );

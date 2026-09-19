@@ -15,7 +15,8 @@ export const Route = createFileRoute("/account/profile")({
 
 function AccountProfilePage() {
   const { user, signOut } = useAuth();
-  const portalHint = typeof window !== "undefined" ? sessionStorage.getItem("vrbania.portal") : null;
+  const portalHint =
+    typeof window !== "undefined" ? sessionStorage.getItem("vrbania.portal") : null;
   const fetchProfile = useServerFn(getMyProfile);
   const saveProfile = useServerFn(updateMyProfile);
   const qc = useQueryClient();
@@ -78,7 +79,9 @@ function AccountProfilePage() {
   if (!user) {
     return (
       <MobileShell showSearch={false}>
-        <div className="px-5 py-10 text-center text-sm text-muted-foreground">Please sign in to edit your profile.</div>
+        <div className="px-5 py-10 text-center text-sm text-muted-foreground">
+          Please sign in to edit your profile.
+        </div>
       </MobileShell>
     );
   }

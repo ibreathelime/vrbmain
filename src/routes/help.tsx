@@ -30,7 +30,8 @@ function HelpPage() {
               <p className="font-semibold text-foreground">Need help with an order or password?</p>
             </div>
             <p className="mt-2 text-sm text-muted-foreground">
-              Use the support email below or reset your password if you’re locked out of your account.
+              Use the support email below or reset your password if you’re locked out of your
+              account.
             </p>
           </div>
 
@@ -38,8 +39,13 @@ function HelpPage() {
             <div className="flex items-center gap-3">
               <Mail className="size-5 text-primary" />
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Email support</p>
-                <a href="mailto:help@vrbania.com" className="text-sm font-semibold text-foreground underline">
+                <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                  Email support
+                </p>
+                <a
+                  href="mailto:help@vrbania.com"
+                  className="text-sm font-semibold text-foreground underline"
+                >
                   help@vrbania.com
                 </a>
               </div>
@@ -50,8 +56,13 @@ function HelpPage() {
             <div className="flex items-center gap-3">
               <MessageSquareText className="size-5 text-primary" />
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Forgotten password</p>
-                <Link to="/forgot-password" className="text-sm font-semibold text-foreground underline">
+                <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                  Forgotten password
+                </p>
+                <Link
+                  to="/forgot-password"
+                  className="text-sm font-semibold text-foreground underline"
+                >
                   Send reset link
                 </Link>
               </div>

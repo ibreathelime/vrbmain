@@ -26,24 +26,37 @@ function ResetPasswordPage() {
 
   useEffect(() => {
     // Supabase puts ?type=recovery in hash. The client picks it up via onAuthStateChange.
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((event) => {
+    const {
+      data: { subscription },
+    } = supabase.auth.onAuthStateChange((event) => {
       if (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN") setReady(true);
     });
     // Also check if a session is already established
-    supabase.auth.getSession().then(({ data }) => { if (data.session) setReady(true); });
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) setReady(true);
+    });
     return () => subscription.unsubscribe();
   }, []);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = strongPassword.safeParse(password);
-    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
-    if (password !== confirm) { toast.error("Passwords don't match"); return; }
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0].message);
+      return;
+    }
+    if (password !== confirm) {
+      toast.error("Passwords don't match");
+      return;
+    }
     setLoading(true);
     const id = toast.loading("Updating password…");
     try {
       const { error } = await supabase.auth.updateUser({ password });
-      if (error) { toast.error(error.message, { id }); return; }
+      if (error) {
+        toast.error(error.message, { id });
+        return;
+      }
       toast.success("Password updated. Please sign in.", { id });
       await supabase.auth.signOut();
       navigate({ to: "/sign-in" });
@@ -84,11 +97,26 @@ function ResetPasswordPage() {
             required
             autoComplete="new-password"
           />
-          <button disabled={loading} type="submit" className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-4 text-base font-semibold text-primary-foreground disabled:opacity-60">
-            {loading ? (<><Spinner /> Saving…</>) : "Update password"}
+          <button
+            disabled={loading}
+            type="submit"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-4 text-base font-semibold text-primary-foreground disabled:opacity-60"
+          >
+            {loading ? (
+              <>
+                <Spinner /> Saving…
+              </>
+            ) : (
+              "Update password"
+            )}
           </button>
           <p className="text-center text-sm">
-            <Link to="/sign-in" className="font-semibold text-[color:var(--color-heading)] underline-offset-2 hover:underline">Back to sign in</Link>
+            <Link
+              to="/sign-in"
+              className="font-semibold text-[color:var(--color-heading)] underline-offset-2 hover:underline"
+            >
+              Back to sign in
+            </Link>
           </p>
         </form>
       )}

@@ -192,7 +192,7 @@ function RegisterBrand() {
     <div className="max-w-lg">
       <h1 className="text-2xl font-bold">Register your brand</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-          Tell us about your brand. Once approved, your products go live on Vrbania.
+        Tell us about your brand. Once approved, your products go live on Vrbania.
       </p>
 
       <form onSubmit={onSubmit} className="mt-6 space-y-4">
@@ -234,7 +234,7 @@ function RegisterBrand() {
           label="URL slug"
           value={form.slug}
           onChange={(v) => setForm({ ...form, slug: v })}
-          placeholder="daily-paper"
+          placeholder="vrbania-originals"
           required
           hint="Lowercase letters, numbers, dashes only"
         />
@@ -256,8 +256,9 @@ function RegisterBrand() {
             required
           />
           <span className="text-xs leading-relaxed text-foreground/80">
-            Product photos must follow the flat-lay or ghost-mannequin rule on a clean white background.
-            Brand logos can be uploaded separately on a clean square background. By entering and registering your brand profile on Vrbania, you fully agree to our
+            Product photos must follow the flat-lay or ghost-mannequin rule on a clean white
+            background. Brand logos can be uploaded separately on a clean square background. By
+            entering and registering your brand profile on Vrbania, you fully agree to our
             <strong> Terms &amp; Conditions</strong> and grant vrbania a royalty-free license to
             utilize your uploaded product media, logos, and digital imagery for platform marketing
             and promotional campaigns.

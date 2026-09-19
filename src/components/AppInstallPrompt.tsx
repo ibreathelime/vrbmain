@@ -17,7 +17,9 @@ export function AppInstallPrompt() {
   useEffect(() => {
     const updateStandaloneState = () => {
       const standaloneMode = window.matchMedia("(display-mode: standalone)").matches;
-      const iosStandalone = "standalone" in window.navigator && (window.navigator as Navigator & { standalone?: boolean }).standalone;
+      const iosStandalone =
+        "standalone" in window.navigator &&
+        (window.navigator as Navigator & { standalone?: boolean }).standalone;
       setIsStandalone(standaloneMode || Boolean(iosStandalone));
     };
 

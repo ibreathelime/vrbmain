@@ -37,8 +37,11 @@ function AdminEscrow() {
   });
 
   const mut = useMutation({
-    mutationFn: (vars: { payout_id: string; status: "requested" | "frozen" | "paid" | "rejected"; notes?: string }) =>
-      setStatus({ data: vars }),
+    mutationFn: (vars: {
+      payout_id: string;
+      status: "requested" | "frozen" | "paid" | "rejected";
+      notes?: string;
+    }) => setStatus({ data: vars }),
     onSuccess: (_, v) => {
       toast.success(`Payout marked ${v.status}`);
       qc.invalidateQueries({ queryKey: ["admin-payouts"] });
@@ -78,55 +81,67 @@ function AdminEscrow() {
           </thead>
           <tbody>
             {payoutsQ.isLoading ? (
-              <tr><td colSpan={5} className="px-4 py-8 text-center text-muted-foreground"><Spinner /> Loading…</td></tr>
-            ) : payouts.length === 0 ? (
-              <tr><td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">No payouts yet.</td></tr>
-            ) : payouts.map((p) => (
-              <tr key={p.id} className="border-t border-border">
-                <td className="px-4 py-3 font-semibold">{p.brand_name ?? "—"}</td>
-                <td className="px-4 py-3 tabular-nums">{fmt(p.amount_cents, p.currency)}</td>
-                <td className="px-4 py-3"><StatusPill status={p.status} /></td>
-                <td className="px-4 py-3 text-xs text-muted-foreground">
-                  {new Date(p.requested_at).toLocaleDateString()}
-                </td>
-                <td className="px-4 py-3 text-right">
-                  <div className="inline-flex flex-wrap items-center gap-1.5">
-                    {p.status !== "frozen" && (
-                      <button
-                        onClick={() => mut.mutate({ payout_id: p.id, status: "frozen" })}
-                        className="inline-flex items-center gap-1 rounded-full border border-destructive/40 px-2.5 py-1 text-[11px] font-semibold text-destructive hover:bg-destructive/10"
-                      >
-                        <Snowflake className="size-3" /> Freeze
-                      </button>
-                    )}
-                    {p.status !== "paid" && (
-                      <button
-                        onClick={() => mut.mutate({ payout_id: p.id, status: "paid" })}
-                        className="inline-flex items-center gap-1 rounded-full bg-foreground px-2.5 py-1 text-[11px] font-semibold text-background"
-                      >
-                        <Check className="size-3" /> Release
-                      </button>
-                    )}
-                    {p.status === "frozen" && (
-                      <button
-                        onClick={() => mut.mutate({ payout_id: p.id, status: "requested" })}
-                        className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-semibold"
-                      >
-                        Unfreeze
-                      </button>
-                    )}
-                    {p.status === "requested" && (
-                      <button
-                        onClick={() => mut.mutate({ payout_id: p.id, status: "rejected" })}
-                        className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-semibold text-muted-foreground"
-                      >
-                        <X className="size-3" /> Reject
-                      </button>
-                    )}
-                  </div>
+              <tr>
+                <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
+                  <Spinner /> Loading…
                 </td>
               </tr>
-            ))}
+            ) : payouts.length === 0 ? (
+              <tr>
+                <td colSpan={5} className="px-4 py-8 text-center text-muted-foreground">
+                  No payouts yet.
+                </td>
+              </tr>
+            ) : (
+              payouts.map((p) => (
+                <tr key={p.id} className="border-t border-border">
+                  <td className="px-4 py-3 font-semibold">{p.brand_name ?? "—"}</td>
+                  <td className="px-4 py-3 tabular-nums">{fmt(p.amount_cents, p.currency)}</td>
+                  <td className="px-4 py-3">
+                    <StatusPill status={p.status} />
+                  </td>
+                  <td className="px-4 py-3 text-xs text-muted-foreground">
+                    {new Date(p.requested_at).toLocaleDateString()}
+                  </td>
+                  <td className="px-4 py-3 text-right">
+                    <div className="inline-flex flex-wrap items-center gap-1.5">
+                      {p.status !== "frozen" && (
+                        <button
+                          onClick={() => mut.mutate({ payout_id: p.id, status: "frozen" })}
+                          className="inline-flex items-center gap-1 rounded-full border border-destructive/40 px-2.5 py-1 text-[11px] font-semibold text-destructive hover:bg-destructive/10"
+                        >
+                          <Snowflake className="size-3" /> Freeze
+                        </button>
+                      )}
+                      {p.status !== "paid" && (
+                        <button
+                          onClick={() => mut.mutate({ payout_id: p.id, status: "paid" })}
+                          className="inline-flex items-center gap-1 rounded-full bg-foreground px-2.5 py-1 text-[11px] font-semibold text-background"
+                        >
+                          <Check className="size-3" /> Release
+                        </button>
+                      )}
+                      {p.status === "frozen" && (
+                        <button
+                          onClick={() => mut.mutate({ payout_id: p.id, status: "requested" })}
+                          className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-semibold"
+                        >
+                          Unfreeze
+                        </button>
+                      )}
+                      {p.status === "requested" && (
+                        <button
+                          onClick={() => mut.mutate({ payout_id: p.id, status: "rejected" })}
+                          className="inline-flex items-center gap-1 rounded-full border border-border px-2.5 py-1 text-[11px] font-semibold text-muted-foreground"
+                        >
+                          <X className="size-3" /> Reject
+                        </button>
+                      )}
+                    </div>
+                  </td>
+                </tr>
+              ))
+            )}
           </tbody>
         </table>
       </div>
@@ -134,11 +149,25 @@ function AdminEscrow() {
   );
 }
 
-function Card({ label, value, accent, danger }: { label: string; value: string; accent?: boolean; danger?: boolean }) {
+function Card({
+  label,
+  value,
+  accent,
+  danger,
+}: {
+  label: string;
+  value: string;
+  accent?: boolean;
+  danger?: boolean;
+}) {
   return (
     <div
       className={`rounded-2xl p-5 ${
-        danger ? "bg-destructive/10 text-destructive" : accent ? "bg-foreground text-background" : "bg-surface"
+        danger
+          ? "bg-destructive/10 text-destructive"
+          : accent
+            ? "bg-foreground text-background"
+            : "bg-surface"
       }`}
     >
       <Banknote className="mb-2 size-5 opacity-80" />
@@ -156,7 +185,9 @@ function StatusPill({ status }: { status: string }) {
     rejected: "bg-muted text-muted-foreground",
   };
   return (
-    <span className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${map[status] ?? "bg-surface"}`}>
+    <span
+      className={`inline-flex rounded-full px-2 py-0.5 text-[11px] font-semibold capitalize ${map[status] ?? "bg-surface"}`}
+    >
       {status}
     </span>
   );

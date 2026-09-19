@@ -2,7 +2,16 @@ import { createFileRoute } from "@tanstack/react-router";
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { checkIsAdmin, claimFirstAdmin, adminStats } from "@/lib/admin.functions";
-import { Users, Store, Package, ShoppingBag, Banknote, AlertCircle, Shield, ArrowRight } from "lucide-react";
+import {
+  Users,
+  Store,
+  Package,
+  ShoppingBag,
+  Banknote,
+  AlertCircle,
+  Shield,
+  ArrowRight,
+} from "lucide-react";
 import { Link } from "@tanstack/react-router";
 import { toast } from "sonner";
 import { Spinner } from "@/components/Spinner";
@@ -34,7 +43,12 @@ function AdminOverview() {
     onError: (e: Error) => toast.error(e.message),
   });
 
-  if (adminQ.isLoading) return <p className="text-sm text-muted-foreground"><Spinner /> Loading…</p>;
+  if (adminQ.isLoading)
+    return (
+      <p className="text-sm text-muted-foreground">
+        <Spinner /> Loading…
+      </p>
+    );
 
   // First-time bootstrap
   if (!adminQ.data?.isAdmin && !adminQ.data?.hasAnyAdmin) {
@@ -43,14 +57,21 @@ function AdminOverview() {
         <Shield className="mx-auto mb-3 size-8 text-primary" />
         <h2 className="text-lg font-bold">Set up Super Admin</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          No super admin exists yet. Claim the role for your account to manage the entire Vrbania platform.
+          No super admin exists yet. Claim the role for your account to manage the entire Vrbania
+          platform.
         </p>
         <button
           onClick={() => claimMut.mutate()}
           disabled={claimMut.isPending}
           className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-semibold text-background press disabled:opacity-60"
         >
-          {claimMut.isPending ? (<><Spinner /> Claiming…</>) : "Claim Super Admin"}
+          {claimMut.isPending ? (
+            <>
+              <Spinner /> Claiming…
+            </>
+          ) : (
+            "Claim Super Admin"
+          )}
         </button>
       </div>
     );
@@ -62,7 +83,9 @@ function AdminOverview() {
       <div className="rounded-2xl border border-border bg-surface p-8 text-center">
         <AlertCircle className="mx-auto mb-2 size-7 text-muted-foreground" />
         <p className="text-sm font-medium">You don't have admin access.</p>
-        <p className="mt-1 text-xs text-muted-foreground">Ask the existing super admin to grant you the admin role.</p>
+        <p className="mt-1 text-xs text-muted-foreground">
+          Ask the existing super admin to grant you the admin role.
+        </p>
       </div>
     );
   }
@@ -133,11 +156,25 @@ function AdminOverview() {
   );
 }
 
-function Stat({ icon: Icon, label, value, accent }: { icon: typeof Users; label: string; value: number | string; accent?: boolean }) {
+function Stat({
+  icon: Icon,
+  label,
+  value,
+  accent,
+}: {
+  icon: typeof Users;
+  label: string;
+  value: number | string;
+  accent?: boolean;
+}) {
   return (
     <div className={`rounded-2xl p-5 ${accent ? "bg-foreground text-background" : "bg-surface"}`}>
       <Icon className={`mb-2 size-5 ${accent ? "" : "text-primary"}`} />
-      <p className={`text-xs uppercase tracking-wider ${accent ? "opacity-80" : "text-muted-foreground"}`}>{label}</p>
+      <p
+        className={`text-xs uppercase tracking-wider ${accent ? "opacity-80" : "text-muted-foreground"}`}
+      >
+        {label}
+      </p>
       <p className="text-2xl font-bold tabular-nums">{value}</p>
     </div>
   );

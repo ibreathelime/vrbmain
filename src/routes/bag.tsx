@@ -47,9 +47,9 @@ function CartPage() {
         <div className="mb-6">
           <h1 className="text-2xl font-bold tracking-tight">Cart</h1>
           <p className="mt-1 text-xs text-muted-foreground">
-            {items.length === 0
-              ? "Empty"
-              : `${items.length} item${items.length > 1 ? "s" : ""} in your bag`}
+            {items.length > 0
+              ? `${items.length} item${items.length > 1 ? "s" : ""} in your bag`
+              : ""}
           </p>
         </div>
 
@@ -91,11 +91,7 @@ function CartPage() {
                       {checked && <Check className="size-3.5" strokeWidth={3} />}
                     </button>
 
-                    <Link
-                      to="/product/$id"
-                      params={{ id: item.productId }}
-                      className="shrink-0"
-                    >
+                    <Link to="/product/$id" params={{ id: item.productId }} className="shrink-0">
                       <img
                         src={item.image}
                         alt={item.name}
@@ -166,7 +162,6 @@ function CartPage() {
               );
             })}
           </div>
-
         )}
       </div>
 
@@ -186,7 +181,9 @@ function CartPage() {
               className="flex-1 rounded-full bg-primary py-3.5 text-center text-sm font-semibold text-primary-foreground press"
             >
               {checkingOut ? (
-                <span className="inline-flex items-center gap-2"><Spinner /> Opening checkout…</span>
+                <span className="inline-flex items-center gap-2">
+                  <Spinner /> Opening checkout…
+                </span>
               ) : (
                 "Proceed to Checkout"
               )}

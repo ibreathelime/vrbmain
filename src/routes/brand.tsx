@@ -1,6 +1,16 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth-context";
-import { LayoutDashboard, Package, LogOut, Store, ShoppingBag, Banknote, Settings, Menu, X } from "lucide-react";
+import {
+  LayoutDashboard,
+  Package,
+  LogOut,
+  Store,
+  ShoppingBag,
+  Banknote,
+  Settings,
+  Menu,
+  X,
+} from "lucide-react";
 import { useEffect, useState } from "react";
 
 export const Route = createFileRoute("/brand")({
@@ -20,7 +30,24 @@ function BrandLayout() {
   const [open, setOpen] = useState(false);
 
   // close drawer on route change
-  useEffect(() => { setOpen(false); }, [pathname]);
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  const handleSignOut = async () => {
+    await signOut();
+    if (typeof window !== "undefined") sessionStorage.removeItem("vrbania.portal");
+    try {
+      sessionStorage.removeItem("vrbania.welcome.seen.v1");
+    } catch (error) {
+      console.warn("Welcome modal storage unavailable", error);
+    }
+    navigate({ to: "/" });
+  };
+
+  useEffect(() => {
+    if (typeof window !== "undefined") sessionStorage.setItem("vrbania.portal", "brand");
+  }, []);
 
   // Not authed → show outlet (login or register lives at /brand)
   if (!user) {
@@ -41,7 +68,8 @@ function BrandLayout() {
     );
   }
 
-  const portalHint = typeof window !== "undefined" ? sessionStorage.getItem("vrbania.portal") : null;
+  const portalHint =
+    typeof window !== "undefined" ? sessionStorage.getItem("vrbania.portal") : null;
   if (portalHint && portalHint !== "brand") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-5 py-10 text-center">
@@ -75,18 +103,6 @@ function BrandLayout() {
     { to: "/brand/settings" as const, label: "Settings", icon: Settings },
   ];
 
-  const handleSignOut = async () => {
-    await signOut();
-    if (typeof window !== "undefined") sessionStorage.removeItem("vrbania.portal");
-    // Redirect to home — WelcomeModal will prompt buy/sell again
-    try { sessionStorage.removeItem("vrbania.welcome.seen.v1"); } catch {}
-    navigate({ to: "/" });
-  };
-
-  useEffect(() => {
-    if (typeof window !== "undefined") sessionStorage.setItem("vrbania.portal", "brand");
-  }, []);
-
   return (
     <div className="min-h-screen bg-background">
       <header className="sticky top-0 z-40 flex items-center justify-between border-b border-border bg-background/95 px-4 py-3 backdrop-blur-md">
@@ -102,7 +118,9 @@ function BrandLayout() {
             <Store className="size-4 text-primary" /> Vrbania for Brands
           </Link>
         </div>
-        <span className="hidden truncate text-xs text-muted-foreground sm:inline">{user.email}</span>
+        <span className="hidden truncate text-xs text-muted-foreground sm:inline">
+          {user.email}
+        </span>
       </header>
 
       {/* Overlay drawer */}
@@ -133,7 +151,9 @@ function BrandLayout() {
                     key={n.to}
                     to={n.to}
                     className={`flex items-center gap-3 rounded-xl px-4 py-3 text-sm font-medium press ${
-                      active ? "bg-primary text-primary-foreground" : "text-foreground hover:bg-surface"
+                      active
+                        ? "bg-primary text-primary-foreground"
+                        : "text-foreground hover:bg-surface"
                     }`}
                   >
                     <n.icon className="size-4" /> {n.label}

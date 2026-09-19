@@ -4,7 +4,14 @@ import { Check, X } from "lucide-react";
 export function PasswordStrength({ password }: { password: string }) {
   if (!password) return null;
   const s = scorePassword(password);
-  const colors = ["bg-destructive", "bg-destructive", "bg-[color:var(--color-warning)]", "bg-[color:var(--color-warning)]", "bg-[color:var(--color-success)]", "bg-[color:var(--color-success)]"];
+  const colors = [
+    "bg-destructive",
+    "bg-destructive",
+    "bg-[color:var(--color-warning)]",
+    "bg-[color:var(--color-warning)]",
+    "bg-[color:var(--color-success)]",
+    "bg-[color:var(--color-success)]",
+  ];
   return (
     <div className="mt-2 space-y-2 animate-in fade-in slide-in-from-top-1 duration-200">
       <div className="flex gap-1">
@@ -31,7 +38,9 @@ export function PasswordStrength({ password }: { password: string }) {
 
 function Rule({ ok, label }: { ok: boolean; label: string }) {
   return (
-    <li className={`flex items-center gap-1 transition-colors ${ok ? "text-[color:var(--color-success)]" : ""}`}>
+    <li
+      className={`flex items-center gap-1 transition-colors ${ok ? "text-[color:var(--color-success)]" : ""}`}
+    >
       {ok ? <Check className="size-3" /> : <X className="size-3" />} {label}
     </li>
   );

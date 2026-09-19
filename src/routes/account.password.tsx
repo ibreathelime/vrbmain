@@ -57,21 +57,15 @@ function AccountPasswordPage() {
             <div className="flex items-start gap-3">
               <ShieldCheck className="mt-0.5 size-5 text-primary" />
               <p>
-                Change your password here directly. You only need <strong className="text-foreground">Forgot password</strong> if you can’t sign in at all.
+                Change your password here directly. You only need{" "}
+                <strong className="text-foreground">Forgot password</strong> if you can’t sign in at
+                all.
               </p>
             </div>
           </div>
-          <PasswordField
-            label="New password"
-            value={password}
-            onChange={setPassword}
-          />
+          <PasswordField label="New password" value={password} onChange={setPassword} />
           <PasswordStrength password={password} />
-          <PasswordField
-            label="Confirm password"
-            value={confirm}
-            onChange={setConfirm}
-          />
+          <PasswordField label="Confirm password" value={confirm} onChange={setConfirm} />
         </div>
       </div>
 

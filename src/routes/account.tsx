@@ -18,7 +18,10 @@ export const Route = createFileRoute("/account")({
   head: () => ({
     meta: [
       { title: "Account — Vrbania" },
-      { name: "description", content: "Manage your Vrbania profile, addresses, password, and support settings." },
+      {
+        name: "description",
+        content: "Manage your Vrbania profile, addresses, password, and support settings.",
+      },
     ],
   }),
   component: AccountPage,
@@ -27,7 +30,8 @@ export const Route = createFileRoute("/account")({
 function AccountPage() {
   const { user, signOut, loading } = useAuth();
   const navigate = useNavigate();
-  const portalHint = typeof window !== "undefined" ? sessionStorage.getItem("vrbania.portal") : null;
+  const portalHint =
+    typeof window !== "undefined" ? sessionStorage.getItem("vrbania.portal") : null;
 
   useEffect(() => {
     if (user) sessionStorage.setItem("vrbania.portal", "account");

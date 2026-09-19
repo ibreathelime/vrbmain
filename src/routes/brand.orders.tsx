@@ -15,9 +15,9 @@ export const Route = createFileRoute("/brand/orders")({
 
 type Status = "awaiting_balance" | "balance_paid" | "with_rider" | "delivered";
 const STATUS_LABEL: Record<Status, string> = {
-  awaiting_balance: "Awaiting balance",
-  balance_paid: "Balance paid — ready to prep",
-  with_rider: "With rider",
+  awaiting_balance: "Preparing order",
+  balance_paid: "Available for delivery",
+  with_rider: "Out for delivery",
   delivered: "Delivered",
 };
 const NEXT: Record<Status, Status | null> = {
@@ -95,6 +95,16 @@ function OrdersPage() {
                     >
                       Mark {STATUS_LABEL[next]}
                     </button>
+                  )}
+                  {status === "balance_paid" && (
+                    <p className="text-[10px] text-muted-foreground">
+                      Dispatch agent will contact the customer to schedule delivery.
+                    </p>
+                  )}
+                  {status === "with_rider" && (
+                    <p className="text-[10px] text-muted-foreground">
+                      Customer receives a tracking notification once the item is out for delivery.
+                    </p>
                   )}
                 </div>
               </div>

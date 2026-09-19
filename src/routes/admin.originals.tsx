@@ -55,7 +55,10 @@ function AdminOriginals() {
 
   const del = useMutation({
     mutationFn: (id: string) => removeFn({ data: { id } }),
-    onSuccess: () => { toast.success("Deleted"); qc.invalidateQueries({ queryKey: ["admin-originals"] }); },
+    onSuccess: () => {
+      toast.success("Deleted");
+      qc.invalidateQueries({ queryKey: ["admin-originals"] });
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -70,7 +73,9 @@ function AdminOriginals() {
           <h1 className="flex items-center gap-2 text-2xl font-bold tracking-tight">
             <Sparkles className="size-5 text-primary" /> Vrbania Originals Studio
           </h1>
-          <p className="text-xs text-muted-foreground">House-label inventory across all categories.</p>
+          <p className="text-xs text-muted-foreground">
+            House-label inventory across all categories.
+          </p>
         </div>
         <button
           onClick={() => setEditing("new")}
@@ -81,9 +86,13 @@ function AdminOriginals() {
       </div>
 
       <div className="mb-5 flex flex-wrap gap-2">
-        <Chip active={filter === "all"} onClick={() => setFilter("all")}>All</Chip>
+        <Chip active={filter === "all"} onClick={() => setFilter("all")}>
+          All
+        </Chip>
         {CATS.map((c) => (
-          <Chip key={c.key} active={filter === c.key} onClick={() => setFilter(c.key)}>{c.label}</Chip>
+          <Chip key={c.key} active={filter === c.key} onClick={() => setFilter(c.key)}>
+            {c.label}
+          </Chip>
         ))}
       </div>
 
@@ -94,7 +103,10 @@ function AdminOriginals() {
       ) : (
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           {items.map((p) => (
-            <div key={p.id} className="overflow-hidden rounded-2xl border border-border bg-background">
+            <div
+              key={p.id}
+              className="overflow-hidden rounded-2xl border border-border bg-background"
+            >
               {p.images[0] ? (
                 <img src={p.images[0]} alt="" className="aspect-square w-full object-cover" />
               ) : (
@@ -105,11 +117,20 @@ function AdminOriginals() {
                   {CATS.find((c) => c.key === p.house_category)?.label ?? "—"}
                 </p>
                 <p className="font-semibold leading-tight">{p.name}</p>
-                <p className="mt-0.5 text-sm tabular-nums">₦{(p.price_cents / 100).toLocaleString()}</p>
+                <p className="mt-0.5 text-sm tabular-nums">
+                  ₦{(p.price_cents / 100).toLocaleString()}
+                </p>
                 <div className="mt-3 flex items-center justify-between text-xs">
-                  <button onClick={() => setEditing(p)} className="font-semibold text-primary underline">Edit</button>
                   <button
-                    onClick={() => { if (confirm("Delete this item?")) del.mutate(p.id); }}
+                    onClick={() => setEditing(p)}
+                    className="font-semibold text-primary underline"
+                  >
+                    Edit
+                  </button>
+                  <button
+                    onClick={() => {
+                      if (confirm("Delete this item?")) del.mutate(p.id);
+                    }}
                     className="text-muted-foreground hover:text-destructive"
                   >
                     <Trash2 className="size-4" />
@@ -125,19 +146,32 @@ function AdminOriginals() {
         <OriginalForm
           initial={editing === "new" ? null : editing}
           onClose={() => setEditing(null)}
-          onSaved={() => { setEditing(null); qc.invalidateQueries({ queryKey: ["admin-originals"] }); }}
+          onSaved={() => {
+            setEditing(null);
+            qc.invalidateQueries({ queryKey: ["admin-originals"] });
+          }}
         />
       )}
     </div>
   );
 }
 
-function Chip({ active, onClick, children }: { active: boolean; onClick: () => void; children: React.ReactNode }) {
+function Chip({
+  active,
+  onClick,
+  children,
+}: {
+  active: boolean;
+  onClick: () => void;
+  children: React.ReactNode;
+}) {
   return (
     <button
       onClick={onClick}
       className={`rounded-full px-3 py-1.5 text-xs font-semibold press ${
-        active ? "bg-foreground text-background" : "border border-border bg-background text-foreground"
+        active
+          ? "bg-foreground text-background"
+          : "border border-border bg-background text-foreground"
       }`}
     >
       {children}
@@ -145,7 +179,15 @@ function Chip({ active, onClick, children }: { active: boolean; onClick: () => v
   );
 }
 
-function OriginalForm({ initial, onClose, onSaved }: { initial: Row | null; onClose: () => void; onSaved: () => void }) {
+function OriginalForm({
+  initial,
+  onClose,
+  onSaved,
+}: {
+  initial: Row | null;
+  onClose: () => void;
+  onSaved: () => void;
+}) {
   const save = useServerFn(adminUpsertOriginal);
   const upload = useServerFn(uploadImageAsset);
   const [form, setForm] = useState({
@@ -155,7 +197,7 @@ function OriginalForm({ initial, onClose, onSaved }: { initial: Row | null; onCl
     description: initial?.description ?? "",
     price_naira: initial ? String(initial.price_cents / 100) : "",
     images: initial?.images ?? [],
-    sizes: (initial?.sizes ?? ["S","M","L","XL"]).join(", "),
+    sizes: (initial?.sizes ?? ["S", "M", "L", "XL"]).join(", "),
     house_category: (initial?.house_category ?? "casuals") as HouseCategory,
     is_published: initial?.is_published ?? true,
   });
@@ -167,25 +209,39 @@ function OriginalForm({ initial, onClose, onSaved }: { initial: Row | null; onCl
         urls.push(await uploadProductImage(f, upload));
       }
       setForm((p) => ({ ...p, images: [...p.images, ...urls].slice(0, 8) }));
-    } catch (e) { toast.error((e as Error).message); }
+    } catch (e) {
+      toast.error((e as Error).message);
+    }
   };
 
   const mut = useMutation({
-    mutationFn: () => save({
-      data: {
-        id: form.id || null,
-        name: form.name.trim(),
-        slug: form.slug.trim() || form.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, ""),
-        description: form.description.trim(),
-        price_cents: Math.round(parseFloat(form.price_naira || "0") * 100),
-        currency: "NGN",
-        images: form.images,
-        sizes: form.sizes.split(",").map((s) => s.trim()).filter(Boolean),
-        house_category: form.house_category,
-        is_published: form.is_published,
-      },
-    }),
-    onSuccess: () => { toast.success(initial ? "Updated" : "Created"); onSaved(); },
+    mutationFn: () =>
+      save({
+        data: {
+          id: form.id || null,
+          name: form.name.trim(),
+          slug:
+            form.slug.trim() ||
+            form.name
+              .toLowerCase()
+              .replace(/[^a-z0-9]+/g, "-")
+              .replace(/^-|-$/g, ""),
+          description: form.description.trim(),
+          price_cents: Math.round(parseFloat(form.price_naira || "0") * 100),
+          currency: "NGN",
+          images: form.images,
+          sizes: form.sizes
+            .split(",")
+            .map((s) => s.trim())
+            .filter(Boolean),
+          house_category: form.house_category,
+          is_published: form.is_published,
+        },
+      }),
+    onSuccess: () => {
+      toast.success(initial ? "Updated" : "Created");
+      onSaved();
+    },
     onError: (e: Error) => toast.error(e.message),
   });
 
@@ -194,14 +250,29 @@ function OriginalForm({ initial, onClose, onSaved }: { initial: Row | null; onCl
       <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl bg-background p-6 shadow-xl">
         <div className="mb-4 flex items-center justify-between">
           <h2 className="text-lg font-bold">{initial ? "Edit original" : "Add original"}</h2>
-          <button onClick={onClose}><X className="size-5" /></button>
+          <button onClick={onClose}>
+            <X className="size-5" />
+          </button>
         </div>
-        <form onSubmit={(e) => { e.preventDefault(); mut.mutate(); }} className="space-y-3">
-          <Field label="Name" value={form.name} onChange={(v) => setForm({ ...form, name: v })} required />
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            mut.mutate();
+          }}
+          className="space-y-3"
+        >
+          <Field
+            label="Name"
+            value={form.name}
+            onChange={(v) => setForm({ ...form, name: v })}
+            required
+          />
           <Field label="Slug" value={form.slug} onChange={(v) => setForm({ ...form, slug: v })} />
 
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">Category</span>
+            <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Category
+            </span>
             <div className="grid grid-cols-2 gap-2">
               {CATS.map((c) => (
                 <button
@@ -220,11 +291,23 @@ function OriginalForm({ initial, onClose, onSaved }: { initial: Row | null; onCl
             </div>
           </label>
 
-          <Field label="Price (₦)" value={form.price_naira} onChange={(v) => setForm({ ...form, price_naira: v })} required />
-          <Field label="Sizes (comma separated)" value={form.sizes} onChange={(v) => setForm({ ...form, sizes: v })} required />
+          <Field
+            label="Price (₦)"
+            value={form.price_naira}
+            onChange={(v) => setForm({ ...form, price_naira: v })}
+            required
+          />
+          <Field
+            label="Sizes (comma separated)"
+            value={form.sizes}
+            onChange={(v) => setForm({ ...form, sizes: v })}
+            required
+          />
 
           <label className="block">
-            <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">Description</span>
+            <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+              Description
+            </span>
             <textarea
               rows={3}
               value={form.description}
@@ -248,7 +331,9 @@ function OriginalForm({ initial, onClose, onSaved }: { initial: Row | null; onCl
                   <img src={url} alt="" className="aspect-square w-full rounded-lg object-cover" />
                   <button
                     type="button"
-                    onClick={() => setForm({ ...form, images: form.images.filter((_, j) => j !== i) })}
+                    onClick={() =>
+                      setForm({ ...form, images: form.images.filter((_, j) => j !== i) })
+                    }
                     className="absolute -right-1 -top-1 rounded-full bg-foreground p-1 text-background"
                   >
                     <X className="size-3" />
@@ -279,10 +364,23 @@ function OriginalForm({ initial, onClose, onSaved }: { initial: Row | null; onCl
   );
 }
 
-function Field({ label, value, onChange, required }: { label: string; value: string; onChange: (v: string) => void; required?: boolean }) {
+function Field({
+  label,
+  value,
+  onChange,
+  required,
+}: {
+  label: string;
+  value: string;
+  onChange: (v: string) => void;
+  required?: boolean;
+}) {
   return (
     <label className="block">
-      <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">{label}{required && <span className="ml-0.5 text-red-500">*</span>}</span>
+      <span className="mb-1 block text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        {label}
+        {required && <span className="ml-0.5 text-red-500">*</span>}
+      </span>
       <input
         value={value}
         onChange={(e) => onChange(e.target.value)}

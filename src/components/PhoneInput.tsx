@@ -3,20 +3,20 @@ import { useMemo } from "react";
 // Common dial codes — extend freely
 export const DIAL_CODES = [
   { code: "+234", country: "NG", label: "🇳🇬 +234" },
-  { code: "+1",   country: "US", label: "🇺🇸 +1" },
-  { code: "+44",  country: "GB", label: "🇬🇧 +44" },
+  { code: "+1", country: "US", label: "🇺🇸 +1" },
+  { code: "+44", country: "GB", label: "🇬🇧 +44" },
   { code: "+233", country: "GH", label: "🇬🇭 +233" },
   { code: "+254", country: "KE", label: "🇰🇪 +254" },
-  { code: "+27",  country: "ZA", label: "🇿🇦 +27" },
+  { code: "+27", country: "ZA", label: "🇿🇦 +27" },
   { code: "+971", country: "AE", label: "🇦🇪 +971" },
-  { code: "+33",  country: "FR", label: "🇫🇷 +33" },
-  { code: "+49",  country: "DE", label: "🇩🇪 +49" },
-  { code: "+39",  country: "IT", label: "🇮🇹 +39" },
-  { code: "+34",  country: "ES", label: "🇪🇸 +34" },
-  { code: "+81",  country: "JP", label: "🇯🇵 +81" },
-  { code: "+86",  country: "CN", label: "🇨🇳 +86" },
-  { code: "+91",  country: "IN", label: "🇮🇳 +91" },
-  { code: "+55",  country: "BR", label: "🇧🇷 +55" },
+  { code: "+33", country: "FR", label: "🇫🇷 +33" },
+  { code: "+49", country: "DE", label: "🇩🇪 +49" },
+  { code: "+39", country: "IT", label: "🇮🇹 +39" },
+  { code: "+34", country: "ES", label: "🇪🇸 +34" },
+  { code: "+81", country: "JP", label: "🇯🇵 +81" },
+  { code: "+86", country: "CN", label: "🇨🇳 +86" },
+  { code: "+91", country: "IN", label: "🇮🇳 +91" },
+  { code: "+55", country: "BR", label: "🇧🇷 +55" },
 ];
 
 export function PhoneInput({
@@ -68,11 +68,7 @@ export function PhoneInput({
   );
 }
 
-export const COUNTRIES = [
-  "Nigeria", "Ghana", "Kenya", "South Africa", "United States",
-  "United Kingdom", "Canada", "France", "Germany", "Italy", "Spain",
-  "United Arab Emirates", "Japan", "China", "India", "Brazil",
-];
+export const COUNTRIES = ["Nigeria"];
 
 export function CountrySelect({
   value,
@@ -85,13 +81,16 @@ export function CountrySelect({
 }) {
   return (
     <select
-      value={value}
+      value={value || "Nigeria"}
       onChange={(e) => onChange(e.target.value)}
       required={required}
       className="w-full rounded-xl border border-input bg-background px-4 py-3.5 text-sm focus:border-primary focus:outline-none"
     >
-      <option value="">Select country</option>
-      {COUNTRIES.map((c) => <option key={c} value={c}>{c}</option>)}
+      {COUNTRIES.map((c) => (
+        <option key={c} value={c}>
+          {c}
+        </option>
+      ))}
     </select>
   );
 }

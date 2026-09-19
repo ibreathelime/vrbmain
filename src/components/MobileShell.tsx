@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Home, LayoutGrid, User, Search, ShoppingBag, X } from "lucide-react";
+import { Home, LayoutGrid, User, Search, ShoppingBag, X, Check } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCart } from "@/lib/cart-context";
 import { CurrencyToggle } from "@/components/CurrencyToggle";
@@ -8,7 +8,6 @@ import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { getMyProfile } from "@/lib/account.functions";
 import { useEffect, useRef, useState } from "react";
-
 
 const tabs = [
   { to: "/", label: "Home", icon: Home },
@@ -46,15 +45,15 @@ export function MobileShell({
     null;
   const firstName = profileName?.split(/\s+/)[0] || null;
   const [cartPulse, setCartPulse] = useState(false);
+  const [navFlashKey, setNavFlashKey] = useState<string | null>(null);
+  const [navCartBounce, setNavCartBounce] = useState(false);
+  const [navCartBadge, setNavCartBadge] = useState(false);
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
   const dragRef = useRef<{ startX: number; dx: number } | null>(null);
   const [dragX, setDragX] = useState(0);
   const pillKey = `${count}-${pathname}`;
   const showPill =
-    count > 0 &&
-    pathname !== "/bag" &&
-    pathname !== "/checkout" &&
-    dismissedKey !== `${count}`;
+    count > 0 && pathname !== "/bag" && pathname !== "/checkout" && dismissedKey !== `${count}`;
 
   useEffect(() => {
     if (!count) return;
@@ -64,6 +63,31 @@ export function MobileShell({
     return () => window.clearTimeout(timer);
   }, [count]);
 
+  useEffect(() => {
+    if (!navFlashKey) return;
+    const timer = window.setTimeout(() => setNavFlashKey(null), 1500);
+    return () => window.clearTimeout(timer);
+  }, [navFlashKey]);
+
+  useEffect(() => {
+    if (!navCartBounce) return;
+    const timer = window.setTimeout(() => setNavCartBounce(false), 420);
+    return () => window.clearTimeout(timer);
+  }, [navCartBounce]);
+
+  useEffect(() => {
+    if (!navCartBadge) return;
+    const timer = window.setTimeout(() => setNavCartBadge(false), 1200);
+    return () => window.clearTimeout(timer);
+  }, [navCartBadge]);
+
+  const handleNavTap = (to: string) => {
+    setNavFlashKey(to);
+    if (to === "/bag") {
+      setNavCartBounce(true);
+      setNavCartBadge(true);
+    }
+  };
 
   return (
     <div className="min-h-screen bg-background text-foreground">
@@ -117,16 +141,37 @@ export function MobileShell({
             {tabs.map((t) => {
               const active = t.to === "/" ? pathname === "/" : pathname.startsWith(t.to);
               const Icon = t.icon;
+              const showCheck = navFlashKey === t.to;
+              const badgeVisible = t.to === "/bag" && (count > 0 || navCartBadge);
+              const iconClass = `relative flex items-center justify-center rounded-full transition-transform 0.25s cubic-bezier(0.25, 1, 0.5, 1), opacity 0.25s cubic-bezier(0.25, 1, 0.5, 1) ${
+                active ? "text-primary" : "text-muted-foreground"
+              } ${showCheck ? "nav-icon-confirm" : ""} ${t.to === "/bag" && navCartBounce ? "nav-cart-bounce" : ""}`;
               return (
                 <Link
                   key={t.to}
                   to={t.to}
-                  className={`flex h-14 flex-col items-center justify-center gap-1 rounded-xl ${
+                  onClick={() => handleNavTap(t.to)}
+                  className={`relative flex h-14 flex-col items-center justify-center gap-1 rounded-xl ${
                     active ? "text-primary" : "text-muted-foreground"
-                  }`}
+                  } press`}
                 >
-                  <Icon className="size-5" strokeWidth={1.75} />
-                  <span className="text-[10px] font-medium leading-none">{t.label}</span>
+                  <span className={iconClass}>
+                    {showCheck ? (
+                      <Check className="size-5" strokeWidth={2.5} />
+                    ) : (
+                      <Icon className="size-5" strokeWidth={1.75} />
+                    )}
+                    {badgeVisible && (
+                      <span className="nav-cart-badge nav-cart-badge--show">
+                        {count > 0 ? count : "1"}
+                      </span>
+                    )}
+                  </span>
+                  <span
+                    className={`text-[10px] font-medium leading-none transition-opacity 0.25s cubic-bezier(0.25, 1, 0.5, 1) ${active ? "opacity-100 text-primary" : "opacity-90"}`}
+                  >
+                    {t.label}
+                  </span>
                 </Link>
               );
             })}
@@ -159,7 +204,10 @@ export function MobileShell({
                 dragRef.current = null;
                 if (Math.abs(dx) > 90) {
                   setDragX(dx > 0 ? 500 : -500);
-                  window.setTimeout(() => { setDismissedKey(`${count}`); setDragX(0); }, 200);
+                  window.setTimeout(() => {
+                    setDismissedKey(`${count}`);
+                    setDragX(0);
+                  }, 200);
                 } else {
                   setDragX(0);
                 }
@@ -179,7 +227,9 @@ export function MobileShell({
                       </span>
                     </span>
                     <div>
-                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">Cart updated</p>
+                      <p className="text-[11px] uppercase tracking-wider text-muted-foreground">
+                        Cart updated
+                      </p>
                       <p className="text-sm font-semibold text-foreground">
                         {count} item{count > 1 ? "s" : ""} — tap to review
                       </p>
@@ -192,7 +242,10 @@ export function MobileShell({
                 <button
                   type="button"
                   aria-label="Dismiss"
-                  onClick={(e) => { e.stopPropagation(); setDismissedKey(`${count}`); }}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    setDismissedKey(`${count}`);
+                  }}
                   className="inline-flex size-8 shrink-0 items-center justify-center rounded-full text-muted-foreground hover:bg-surface press"
                 >
                   <X className="size-4" />
@@ -204,7 +257,6 @@ export function MobileShell({
             </div>
           </div>
         )}
-
       </div>
     </div>
   );

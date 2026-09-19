@@ -105,12 +105,7 @@ function AdminLogin() {
               className="w-full rounded-xl border border-input bg-background px-3 py-2.5 text-sm focus:border-primary focus:outline-none"
             />
           </label>
-          <PasswordField
-            label="Password"
-            value={password}
-            onChange={setPassword}
-            required
-          />
+          <PasswordField label="Password" value={password} onChange={setPassword} required />
           <button
             disabled={loading}
             className="flex w-full items-center justify-center gap-2 rounded-full bg-foreground py-3 text-sm font-semibold text-background disabled:opacity-60"
@@ -143,7 +138,10 @@ function AdminLogin() {
                 Admin recovery
               </p>
               <p className="mt-1 text-xs text-muted-foreground">
-                Current signed-in account: <span className="font-semibold text-foreground">{adminQ.data?.currentEmail ?? (email || "—")}</span>
+                Current signed-in account:{" "}
+                <span className="font-semibold text-foreground">
+                  {adminQ.data?.currentEmail ?? (email || "—")}
+                </span>
               </p>
             </div>
             <button
@@ -159,7 +157,8 @@ function AdminLogin() {
             <div className="mt-3 space-y-3">
               {canClaim ? (
                 <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs text-foreground">
-                  No super admin is assigned right now. Sign in with the account you want to own the platform, then continue to claim it from the next screen.
+                  No super admin is assigned right now. Sign in with the account you want to own the
+                  platform, then continue to claim it from the next screen.
                 </div>
               ) : null}
               <p className="text-xs text-muted-foreground">

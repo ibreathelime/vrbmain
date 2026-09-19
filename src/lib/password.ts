@@ -27,6 +27,13 @@ export function scorePassword(p: string): PasswordStrength {
   const passed = Object.values(checks).filter(Boolean).length;
   let score = passed as PasswordStrength["score"];
   if (passed === 5 && p.length >= 12) score = 5;
-  const labels: PasswordStrength["label"][] = ["Too weak", "Weak", "Fair", "Good", "Strong", "Excellent"];
+  const labels: PasswordStrength["label"][] = [
+    "Too weak",
+    "Weak",
+    "Fair",
+    "Good",
+    "Strong",
+    "Excellent",
+  ];
   return { score, label: labels[score], checks };
 }

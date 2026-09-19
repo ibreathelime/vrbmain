@@ -1,13 +1,28 @@
 import { createFileRoute, Link, Outlet, useNavigate, useRouterState } from "@tanstack/react-router";
 import { useAuth } from "@/lib/auth-context";
 import { useEffect, useState } from "react";
-import { LayoutDashboard, Users, LogOut, Shield, Menu, X, Store, Sparkles, Banknote } from "lucide-react";
+import {
+  LayoutDashboard,
+  Users,
+  LogOut,
+  Shield,
+  Menu,
+  X,
+  Store,
+  Sparkles,
+  Banknote,
+} from "lucide-react";
 
 export const Route = createFileRoute("/admin")({
   component: AdminLayout,
 });
 
-const NAV: ReadonlyArray<{ to: "/admin" | "/admin/brands" | "/admin/originals" | "/admin/escrow" | "/admin/users"; label: string; icon: typeof LayoutDashboard; exact?: boolean }> = [
+const NAV: ReadonlyArray<{
+  to: "/admin" | "/admin/brands" | "/admin/originals" | "/admin/escrow" | "/admin/users";
+  label: string;
+  icon: typeof LayoutDashboard;
+  exact?: boolean;
+}> = [
   { to: "/admin", label: "Overview", icon: LayoutDashboard, exact: true },
   { to: "/admin/brands", label: "Brand Management", icon: Store },
   { to: "/admin/originals", label: "Originals Studio", icon: Sparkles },
@@ -31,7 +46,8 @@ function AdminLayout() {
     if (user && typeof window !== "undefined") sessionStorage.setItem("vrbania.portal", "admin");
   }, [user]);
 
-  const portalHint = typeof window !== "undefined" ? sessionStorage.getItem("vrbania.portal") : null;
+  const portalHint =
+    typeof window !== "undefined" ? sessionStorage.getItem("vrbania.portal") : null;
   if (portalHint && portalHint !== "admin") {
     return (
       <div className="flex min-h-screen items-center justify-center bg-background px-5 py-10 text-center">
@@ -85,7 +101,11 @@ function AdminLayout() {
             {user.email}
           </span>
           <button
-            onClick={async () => { await signOut(); sessionStorage.removeItem("vrbania.portal"); navigate({ to: "/admin/login" }); }}
+            onClick={async () => {
+              await signOut();
+              sessionStorage.removeItem("vrbania.portal");
+              navigate({ to: "/admin/login" });
+            }}
             className="inline-flex items-center gap-1 rounded-full border border-border px-3 py-1.5 text-xs font-semibold press"
           >
             <LogOut className="size-3.5" /> Sign out
@@ -99,8 +119,11 @@ function AdminLayout() {
           <div className="absolute left-0 top-0 h-full w-72 max-w-[85vw] bg-background p-5 shadow-xl">
             <div className="mb-5 flex items-center justify-between">
               <p className="text-sm font-bold tracking-tight">Super Admin</p>
-              <button onClick={() => setOpen(false)} aria-label="Close admin menu"
-                className="inline-flex size-8 items-center justify-center rounded-full border border-border">
+              <button
+                onClick={() => setOpen(false)}
+                aria-label="Close admin menu"
+                className="inline-flex size-8 items-center justify-center rounded-full border border-border"
+              >
                 <X className="size-4" />
               </button>
             </div>
@@ -110,8 +133,12 @@ function AdminLayout() {
       ) : null}
 
       <div className="mx-auto grid max-w-7xl gap-6 px-4 py-6 md:grid-cols-[230px_1fr] md:px-8">
-        <nav className="hidden md:block"><NavList pathname={pathname} /></nav>
-        <section className="min-w-0"><Outlet /></section>
+        <nav className="hidden md:block">
+          <NavList pathname={pathname} />
+        </nav>
+        <section className="min-w-0">
+          <Outlet />
+        </section>
       </div>
     </div>
   );

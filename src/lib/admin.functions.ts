@@ -2,7 +2,14 @@ import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
 
-async function requireAdminAccess(supabase: any, userId: string) {
+type SupabaseRpcClient = {
+  rpc: (
+    name: string,
+    args?: Record<string, unknown>,
+  ) => Promise<{ data: unknown; error: { message: string } | null }>;
+};
+
+async function requireAdminAccess(supabase: SupabaseRpcClient, userId: string) {
   const { data, error } = await supabase.rpc("has_role", {
     _user_id: userId,
     _role: "admin",
@@ -292,7 +299,31 @@ export const adminSetPayoutStatus = createServerFn({ method: "POST" })
 const HOUSE_CATS = ["office_wear", "casuals", "sportswear", "street_core"] as const;
 export type HouseCategory = (typeof HOUSE_CATS)[number];
 
-async function getOrCreateOriginalsBrand(supabase: any) {
+type SupabaseRowClient = {
+  from: (table: string) => {
+    select: (columns: string) => {
+      eq: (
+        column: string,
+        value: string,
+      ) => {
+        maybeSingle: () => Promise<{
+          data: { id?: string } | null;
+          error: { message: string } | null;
+        }>;
+      };
+      insert: (row: Record<string, unknown>) => {
+        select: (columns: string) => {
+          single: () => Promise<{
+            data: { id: string } | null;
+            error: { message: string } | null;
+          }>;
+        };
+      };
+    };
+  };
+};
+
+async function getOrCreateOriginalsBrand(supabase: SupabaseRowClient) {
   const { data: existing } = await supabase
     .from("brands")
     .select("id")
@@ -421,7 +452,10 @@ export const adminSeedStockBrands = createServerFn({ method: "POST" })
     for (const b of STOCK_BRANDS) {
       // Find or create auth user
       let userId: string | null = null;
-      const { data: existing } = await supabaseAdmin.auth.admin.listUsers({ page: 1, perPage: 200 });
+      const { data: existing } = await supabaseAdmin.auth.admin.listUsers({
+        page: 1,
+        perPage: 200,
+      });
       const match = existing?.users?.find((u) => u.email?.toLowerCase() === b.email.toLowerCase());
       if (match) {
         userId = match.id;
@@ -434,17 +468,23 @@ export const adminSeedStockBrands = createServerFn({ method: "POST" })
           user_metadata: { full_name: b.name },
         });
         if (createErr) {
-          results.push({ name: b.name, email: b.email, status: `auth error: ${createErr.message}` });
+          results.push({
+            name: b.name,
+            email: b.email,
+            status: `auth error: ${createErr.message}`,
+          });
           continue;
         }
         userId = created.user.id;
       }
 
       // Ensure brand_owner role
-      await supabaseAdmin.from("user_roles").upsert(
-        { user_id: userId!, role: "brand_owner" },
-        { onConflict: "user_id,role", ignoreDuplicates: true },
-      );
+      await supabaseAdmin
+        .from("user_roles")
+        .upsert(
+          { user_id: userId!, role: "brand_owner" },
+          { onConflict: "user_id,role", ignoreDuplicates: true },
+        );
 
       // Find or create brand
       const { data: existingBrand } = await supabaseAdmin
@@ -468,7 +508,11 @@ export const adminSeedStockBrands = createServerFn({ method: "POST" })
           description: `${b.name} — official storefront on Vrbania.`,
         });
         if (brandErr) {
-          results.push({ name: b.name, email: b.email, status: `brand error: ${brandErr.message}` });
+          results.push({
+            name: b.name,
+            email: b.email,
+            status: `brand error: ${brandErr.message}`,
+          });
         } else {
           results.push({ name: b.name, email: b.email, status: "created" });
         }
@@ -489,10 +533,12 @@ export const adminGrantAdminByEmail = createServerFn({ method: "POST" })
     const match = all.find((u) => u.email?.toLowerCase() === data.email.toLowerCase());
     if (!match) throw new Error("No user with that email. Ask them to sign up first.");
 
-    const { error } = await supabaseAdmin.from("user_roles").upsert(
-      { user_id: match.user_id, role: "admin" },
-      { onConflict: "user_id,role", ignoreDuplicates: true },
-    );
+    const { error } = await supabaseAdmin
+      .from("user_roles")
+      .upsert(
+        { user_id: match.user_id, role: "admin" },
+        { onConflict: "user_id,role", ignoreDuplicates: true },
+      );
     if (error) throw new Error(error.message);
     return { ok: true, user_id: match.user_id };
   });

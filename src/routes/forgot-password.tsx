@@ -25,14 +25,20 @@ function ForgotPasswordPage() {
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
     const parsed = schema.safeParse(email);
-    if (!parsed.success) { toast.error(parsed.error.issues[0].message); return; }
+    if (!parsed.success) {
+      toast.error(parsed.error.issues[0].message);
+      return;
+    }
     setLoading(true);
     const id = toast.loading("Sending reset link…");
     try {
       const { error } = await supabase.auth.resetPasswordForEmail(email, {
         redirectTo: `${window.location.origin}/reset-password`,
       });
-      if (error) { toast.error(error.message, { id }); return; }
+      if (error) {
+        toast.error(error.message, { id });
+        return;
+      }
       toast.success("Reset link sent. Check your email.", { id });
       setSent(true);
     } catch {
@@ -51,21 +57,52 @@ function ForgotPasswordPage() {
 
       {sent ? (
         <div className="mt-10 rounded-2xl bg-surface p-6 text-center">
-          <p className="text-sm">If <strong>{email}</strong> matches an account, a reset link is on its way.</p>
-          <Link to="/sign-in" className="mt-4 inline-block text-sm font-semibold text-primary underline">Back to sign in</Link>
+          <p className="text-sm">
+            If <strong>{email}</strong> matches an account, a reset link is on its way.
+          </p>
+          <Link
+            to="/sign-in"
+            className="mt-4 inline-block text-sm font-semibold text-primary underline"
+          >
+            Back to sign in
+          </Link>
         </div>
       ) : (
         <form onSubmit={submit} className="mt-10 space-y-5">
           <label className="block">
-            <span className="mb-2 block text-sm font-bold text-[color:var(--color-heading)]">Email*</span>
-            <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} required autoComplete="email"
-              className="w-full rounded-xl border border-input bg-background px-4 py-3.5 text-sm focus:border-primary focus:outline-none" />
+            <span className="mb-2 block text-sm font-bold text-[color:var(--color-heading)]">
+              Email*
+            </span>
+            <input
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoComplete="email"
+              className="w-full rounded-xl border border-input bg-background px-4 py-3.5 text-sm focus:border-primary focus:outline-none"
+            />
           </label>
-          <button disabled={loading} type="submit" className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-4 text-base font-semibold text-primary-foreground disabled:opacity-60">
-            {loading ? (<><Spinner /> Sending…</>) : "Send reset link"}
+          <button
+            disabled={loading}
+            type="submit"
+            className="flex w-full items-center justify-center gap-2 rounded-full bg-primary py-4 text-base font-semibold text-primary-foreground disabled:opacity-60"
+          >
+            {loading ? (
+              <>
+                <Spinner /> Sending…
+              </>
+            ) : (
+              "Send reset link"
+            )}
           </button>
           <p className="text-center text-sm">
-            Remembered it? <Link to="/sign-in" className="font-semibold text-[color:var(--color-heading)] underline-offset-2 hover:underline">Sign in</Link>
+            Remembered it?{" "}
+            <Link
+              to="/sign-in"
+              className="font-semibold text-[color:var(--color-heading)] underline-offset-2 hover:underline"
+            >
+              Sign in
+            </Link>
           </p>
         </form>
       )}

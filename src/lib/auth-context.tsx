@@ -33,10 +33,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setLoading(false);
     });
     return () => subscription.unsubscribe();
-  }, []);
+  }, [queryClient]);
 
   const signOut = async () => {
-    try { sessionStorage.removeItem("vrbania.portal"); } catch {}
+    try {
+      sessionStorage.removeItem("vrbania.portal");
+    } catch (error) {
+      console.warn("Storage unavailable during sign out", error);
+    }
     await queryClient.cancelQueries();
     queryClient.clear();
     await supabase.auth.signOut();

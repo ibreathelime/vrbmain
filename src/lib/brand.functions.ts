@@ -425,12 +425,19 @@ export const listPublicBrands = createServerFn({ method: "GET" }).handler(async 
     .select("slug, name, logo_url, verified, is_suspended")
     .order("name", { ascending: true });
   if (error) throw new Error(error.message);
-  const brands = (data ?? [])
-    .filter((b: any) => !b.is_suspended)
-    .map((b: any) => ({
-      slug: b.slug as string,
-      name: b.name as string,
-      logo: (b.logo_url as string | null) ?? null,
+  const rows = (data ?? []) as Array<{
+    slug: string;
+    name: string;
+    logo_url: string | null;
+    verified: boolean;
+    is_suspended: boolean;
+  }>;
+  const brands = rows
+    .filter((b) => !b.is_suspended)
+    .map((b) => ({
+      slug: b.slug,
+      name: b.name,
+      logo: b.logo_url ?? null,
       verified: !!b.verified,
     }));
   return { brands };

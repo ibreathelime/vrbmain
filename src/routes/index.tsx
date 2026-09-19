@@ -8,7 +8,10 @@ export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
       { title: "Vrbania — Verified Fashion, Delivered" },
-      { name: "description", content: "Discover verified brands and shop ready-to-ship and made-to-order fashion." },
+      {
+        name: "description",
+        content: "Discover verified brands and shop ready-to-ship and made-to-order fashion.",
+      },
       { property: "og:title", content: "Vrbania" },
       { property: "og:description", content: "Verified fashion marketplace." },
     ],
@@ -53,7 +56,9 @@ function HomePage() {
         >
           <div className="flex gap-3 p-5">
             <div className="flex-1 text-white">
-              <h3 className="font-display text-3xl font-extrabold leading-none text-white">40% OFF</h3>
+              <h3 className="font-display text-3xl font-extrabold leading-none text-white">
+                40% OFF
+              </h3>
               <p className="mt-2 text-sm font-bold tracking-wide">FREETHEYOUTH x VRBANIA</p>
               <p className="mt-2 text-xs leading-snug opacity-90">
                 Shop our joint Collection with FTY and get 40% off all products from the collection
@@ -63,7 +68,11 @@ function HomePage() {
               </span>
             </div>
             <div className="w-32 shrink-0 overflow-hidden rounded-xl bg-white/10">
-              <img src={ftyBrand.logo} alt={`${ftyBrand.name} campaign mark`} className="block size-full object-cover" />
+              <img
+                src={ftyBrand.logo}
+                alt={`${ftyBrand.name} campaign mark`}
+                className="block size-full object-cover"
+              />
             </div>
           </div>
         </Link>

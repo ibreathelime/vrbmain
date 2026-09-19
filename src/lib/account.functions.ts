@@ -11,13 +11,17 @@ export const getMyProfile = createServerFn({ method: "GET" })
   .middleware([requireSupabaseAuth])
   .handler(async ({ context }) => {
     const { supabase, userId, claims } = context;
-    let { data, error } = await supabase
+    const profileQuery = await supabase
       .from("profiles")
       .select("id, email, full_name, phone, created_at")
       .eq("id", userId)
       .maybeSingle();
 
+    const { data: existingProfile, error } = profileQuery;
+
     if (error) throw new Error(error.message);
+
+    let data = existingProfile;
     if (!data) {
       const seed = {
         id: userId,

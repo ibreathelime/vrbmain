@@ -16,6 +16,7 @@ export type Product = {
   brandSlug: string;
   price: number;
   image: string;
+  images?: string[];
   description: string;
   sizes: string[];
   category: string;
@@ -24,7 +25,6 @@ export type Product = {
   depositPercent: number;
   sizeChartUrl?: string;
 };
-
 
 export const brands = [
   { slug: "daily-paper", name: "Daily Paper", logo: brand1, verified: true },
@@ -41,7 +41,9 @@ export const products: Product[] = [
     brandSlug: "daily-paper",
     price: 1390,
     image: hero,
-    description: "Classic varsity silhouette in bordeaux wool and cream leather sleeves. Iconic Dreamville collaboration patches.",
+    images: [hero, hero, hoodie, cargo, sneaker],
+    description:
+      "Classic varsity silhouette in bordeaux wool and cream leather sleeves. Iconic Dreamville collaboration patches.",
     sizes: ["S", "M", "L", "XL", "XXL"],
     category: "outerwear",
     availability: "ready_to_ship",
@@ -55,6 +57,7 @@ export const products: Product[] = [
     brandSlug: "free-the-youth",
     price: 1390,
     image: hoodie,
+    images: [hoodie, cargo, hero, sneaker, backpack],
     description: "Heavyweight ice hockey jersey with embroidered FTY graphics and contrast trim.",
     sizes: ["S", "M", "L", "XL"],
     category: "tops",
@@ -69,7 +72,9 @@ export const products: Product[] = [
     brandSlug: "free-the-youth",
     price: 1590,
     image: cargo,
-    description: "American football inspired mesh jersey with bold #02 graphic, eagle motif and contrast piping.",
+    images: [cargo, hoodie, hero, sneaker, backpack],
+    description:
+      "American football inspired mesh jersey with bold #02 graphic, eagle motif and contrast piping.",
     sizes: ["S", "M", "L", "XL"],
     category: "tops",
     availability: "made_to_order",
@@ -83,6 +88,7 @@ export const products: Product[] = [
     brandSlug: "ashluxe",
     price: 420,
     image: sneaker,
+    images: [sneaker, backpack, hero, cargo, hoodie],
     description: "Sculpted midsole with reactive foam core. Cream-on-bone neutral colorway.",
     sizes: ["UK 6", "UK 7", "UK 8", "UK 9", "UK 10"],
     category: "footwear",
@@ -97,6 +103,7 @@ export const products: Product[] = [
     brandSlug: "ashluxe",
     price: 185,
     image: backpack,
+    images: [backpack, hero, cargo, sneaker, hoodie],
     description: "Matte technical fabric, modular MOLLE attachment grid, hidden laptop sleeve.",
     sizes: ["One Size"],
     category: "accessories",
@@ -116,10 +123,8 @@ export const categories = [
 
 export const getProduct = (id: string) => products.find((p) => p.id === id);
 export const getBrand = (slug: string) => brands.find((b) => b.slug === slug);
-export const productsByCategory = (slug: string) =>
-  products.filter((p) => p.category === slug);
-export const productsByBrand = (slug: string) =>
-  products.filter((p) => p.brandSlug === slug);
+export const productsByCategory = (slug: string) => products.filter((p) => p.category === slug);
+export const productsByBrand = (slug: string) => products.filter((p) => p.brandSlug === slug);
 
 export const formatPrice = (n: number) =>
   new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" }).format(n);
