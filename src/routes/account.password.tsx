@@ -45,14 +45,20 @@ function AccountPasswordPage() {
   return (
     <MobileShell showSearch={false}>
       <div className="px-5 pt-4 pb-28">
-        <div className="relative mb-6 flex items-center justify-center">
+        <div className="sticky-page-header mb-6 flex items-center justify-center rounded-b-2xl px-1 py-2">
           <button onClick={() => history.back()} className="absolute left-0 p-1" aria-label="Back">
             <ArrowLeft className="size-6" strokeWidth={1.75} />
           </button>
           <h1 className="text-xl font-bold">Change Password</h1>
         </div>
 
-        <div className="space-y-4">
+        <form
+          onSubmit={(e) => {
+            e.preventDefault();
+            void updatePassword();
+          }}
+          className="space-y-4"
+        >
           <div className="rounded-2xl border border-border bg-surface p-4 text-sm text-muted-foreground">
             <div className="flex items-start gap-3">
               <ShieldCheck className="mt-0.5 size-5 text-primary" />
@@ -63,15 +69,16 @@ function AccountPasswordPage() {
               </p>
             </div>
           </div>
-          <PasswordField label="New password" value={password} onChange={setPassword} />
+          <PasswordField label="New password" value={password} onChange={setPassword} autoComplete="new-password" />
           <PasswordStrength password={password} />
-          <PasswordField label="Confirm password" value={confirm} onChange={setConfirm} />
-        </div>
+          <PasswordField label="Confirm password" value={confirm} onChange={setConfirm} autoComplete="new-password" />
+        </form>
       </div>
 
       <div className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-border bg-background p-4">
         <button
-          onClick={updatePassword}
+          type="submit"
+          onClick={() => void updatePassword()}
           disabled={saving}
           className="w-full rounded-full bg-primary py-4 text-base font-semibold text-primary-foreground disabled:opacity-60"
         >

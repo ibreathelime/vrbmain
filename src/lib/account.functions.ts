@@ -49,3 +49,17 @@ export const updateMyProfile = createServerFn({ method: "POST" })
     if (error) throw new Error(error.message);
     return { ok: true };
   });
+
+export const deleteMyAccount = createServerFn({ method: "POST" })
+  .middleware([requireSupabaseAuth])
+  .handler(async ({ context }) => {
+    const { supabase, userId } = context;
+
+    const { error: profileError } = await supabase.from("profiles").delete().eq("id", userId);
+    if (profileError) throw new Error(profileError.message);
+
+    const { error: deleteError } = await supabase.auth.admin.deleteUser(userId);
+    if (deleteError) throw new Error(deleteError.message);
+
+    return { ok: true };
+  });

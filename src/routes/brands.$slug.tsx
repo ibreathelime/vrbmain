@@ -45,20 +45,20 @@ function BrandPage() {
   return (
     <MobileShell showSearch={false}>
       <div className="pt-4">
-        <div className="sticky top-0 z-30 mb-4 border-b border-border bg-background/95 px-5 py-3 backdrop-blur-md">
+        <div className="sticky top-0 z-30 mb-4 border-b border-border bg-background/95 px-5 py-2.5 backdrop-blur-md">
           <div className="flex items-center gap-4">
             <button onClick={() => history.back()} className="p-1" aria-label="Back">
               <ArrowLeft className="size-6" strokeWidth={1.75} />
             </button>
             <div className="mx-auto flex min-w-0 items-center gap-3">
-              <div className="size-9 overflow-hidden rounded-full bg-black">
+              <div className="size-8 overflow-hidden rounded-full bg-black">
                 <img
                   src={brand.logo}
                   alt={`${brand.name} logo`}
                   className="size-full object-cover"
                 />
               </div>
-              <h1 className="truncate text-base font-bold tracking-tight sm:text-lg">
+              <h1 className="truncate text-sm font-bold tracking-tight text-[color:var(--color-heading)] sm:text-base">
                 {brand.name}
               </h1>
             </div>

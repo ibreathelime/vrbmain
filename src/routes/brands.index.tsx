@@ -60,13 +60,13 @@ function BrandsIndex() {
   return (
     <MobileShell>
       <div className="px-5">
-        <div className="mb-4 flex items-center gap-3 pt-4">
+        <div className="static-header-box mb-4 flex items-center gap-3 rounded-2xl px-3 py-2.5 pt-[max(12px,env(safe-area-inset-top))]">
           <button onClick={() => history.back()} className="p-1" aria-label="Back">
             <ArrowLeft className="size-6" strokeWidth={1.75} />
           </button>
           <div className="flex-1">
-            <h1 className="text-2xl font-bold tracking-tight">Brands</h1>
-            <p className="text-xs text-muted-foreground">{sorted.length} verified brands</p>
+            <h1 className="text-lg font-bold tracking-tight text-[color:var(--color-heading)]">Brands</h1>
+            <p className="text-[11px] text-muted-foreground">{sorted.length} verified brands</p>
           </div>
           <div className="inline-flex rounded-full border border-border p-0.5">
             <button

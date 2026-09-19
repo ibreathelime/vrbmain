@@ -35,7 +35,7 @@ function SearchPage() {
   const [brandFilter, setBrandFilter] = useState<string>("all");
   const [categoryFilter, setCategoryFilter] = useState<string>(search.category || "all");
   const [openSheet, setOpenSheet] = useState<"sort" | "filter" | null>(null);
-  const [searchActive, setSearchActive] = useState(false);
+  const [searchActive, setSearchActive] = useState(true);
 
   useEffect(() => {
     setCategoryFilter(search.category || "all");
@@ -73,6 +73,7 @@ function SearchPage() {
               className={`size-4 transition-transform duration-200 ${searchActive ? "scale-110 text-primary" : "text-muted-foreground"}`}
             />
             <input
+              autoFocus
               value={q}
               onChange={(e) => setQ(e.target.value)}
               onFocus={() => setSearchActive(true)}
@@ -80,6 +81,9 @@ function SearchPage() {
               placeholder="Search Products, Brands, Categories"
               className="w-full bg-transparent text-base focus:outline-none"
               style={{ fontSize: "16px" }}
+              inputMode="search"
+              autoCapitalize="none"
+              autoCorrect="off"
             />
           </div>
         </div>
@@ -145,7 +149,7 @@ function SearchPage() {
           <div className="absolute inset-0 bg-foreground/40 backdrop-blur-sm" />
           <div
             onClick={(e) => e.stopPropagation()}
-            className="absolute bottom-0 left-1/2 w-full max-w-[430px] -translate-x-1/2 rounded-t-3xl bg-background p-5 pb-8 shadow-2xl"
+            className="absolute bottom-0 left-1/2 w-[min(100vw,32rem)] -translate-x-1/2 rounded-t-3xl bg-background p-5 pb-8 shadow-2xl"
           >
             <div className="mx-auto mb-4 h-1 w-12 rounded-full bg-border" />
             {openSheet === "sort" ? (

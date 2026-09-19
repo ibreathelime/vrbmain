@@ -40,7 +40,7 @@ export function WelcomeModal() {
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="relative w-full max-w-sm overflow-hidden rounded-3xl bg-background p-7 text-center shadow-2xl"
+        className="relative w-[min(100vw-2.5rem,26rem)] overflow-hidden rounded-3xl bg-background p-7 text-center shadow-2xl"
       >
         <button
           onClick={dismiss}

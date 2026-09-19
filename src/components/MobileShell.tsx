@@ -1,5 +1,5 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Home, LayoutGrid, User, Search, ShoppingBag, X, Check } from "lucide-react";
+import { Home, LayoutGrid, User, Search, ShoppingBag, X, Check, ArrowLeft, SlidersHorizontal, ArrowUpDown } from "lucide-react";
 import type { ReactNode } from "react";
 import { useCart } from "@/lib/cart-context";
 import { CurrencyToggle } from "@/components/CurrencyToggle";
@@ -7,7 +7,8 @@ import { useAuth } from "@/lib/auth-context";
 import { useServerFn } from "@tanstack/react-start";
 import { useQuery } from "@tanstack/react-query";
 import { getMyProfile } from "@/lib/account.functions";
-import { useEffect, useRef, useState } from "react";
+import { products } from "@/lib/data";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 const tabs = [
   { to: "/", label: "Home", icon: Home },
@@ -38,6 +39,7 @@ export function MobileShell({
   });
   const hideCartSearch = pathname.startsWith("/account") || pathname.startsWith("/bag");
   const showHeaderSearch = showSearch && !hideCartSearch;
+  const showGreeting = pathname !== "/categories";
   const profileName =
     profileQ.data?.profile?.full_name ||
     (user?.user_metadata?.full_name as string | undefined) ||
@@ -49,11 +51,19 @@ export function MobileShell({
   const [navCartBounce, setNavCartBounce] = useState(false);
   const [navCartBadge, setNavCartBadge] = useState(false);
   const [dismissedKey, setDismissedKey] = useState<string | null>(null);
+  const [searchOpen, setSearchOpen] = useState(false);
+  const [searchText, setSearchText] = useState("");
   const dragRef = useRef<{ startX: number; dx: number } | null>(null);
   const [dragX, setDragX] = useState(0);
   const pillKey = `${count}-${pathname}`;
   const showPill =
     count > 0 && pathname !== "/bag" && pathname !== "/checkout" && dismissedKey !== `${count}`;
+
+  const searchResults = useMemo(() => {
+    const needle = searchText.trim().toLowerCase();
+    if (!needle) return products.slice(0, 6);
+    return products.filter((product) => `${product.name} ${product.brand}`.toLowerCase().includes(needle));
+  }, [searchText]);
 
   useEffect(() => {
     if (!count) return;
@@ -91,31 +101,38 @@ export function MobileShell({
 
   return (
     <div className="min-h-screen bg-background text-foreground">
-      <div className="relative mx-auto flex min-h-screen max-w-[430px] flex-col bg-background">
+      <div className="relative mx-auto flex min-h-screen w-full flex-col bg-background">
         {showHeaderSearch && (
-          <header className="fixed left-1/2 top-0 z-40 w-full max-w-[430px] -translate-x-1/2 flex-col gap-2 bg-background/95 px-5 py-3 backdrop-blur-md">
-            <div className="flex items-center justify-between">
-              <p className="truncate text-sm font-semibold text-[color:var(--color-heading)]">
-                {firstName ? (
-                  <>
-                    Hi, <span className="font-bold">{firstName}</span>
-                  </>
-                ) : (
-                  "Welcome"
-                )}
-              </p>
-              <CurrencyToggle />
-            </div>
-            <div className="mt-2 flex items-center gap-3">
-              <Link
-                to="/search"
-                className="flex flex-1 items-center gap-3 rounded-2xl border border-border bg-background px-4 py-3 shadow-[0_8px_24px_-20px_color-mix(in_oklab,var(--color-foreground)_30%,transparent)] press"
+          <header
+            className="fixed inset-x-0 top-0 z-40 border-b border-border bg-background/95 px-4 py-2.5 shadow-[0_8px_24px_-22px_rgba(15,23,42,0.18)] backdrop-blur-md"
+            style={{ paddingTop: "max(0.75rem, env(safe-area-inset-top))" }}
+          >
+            {showGreeting && (
+              <div className="flex items-center justify-between">
+                <p className="truncate text-sm font-semibold text-[color:var(--color-heading)]">
+                  {firstName ? (
+                    <>
+                      Hi, <span className="font-bold">{firstName}</span>
+                    </>
+                  ) : (
+                    "Welcome"
+                  )}
+                </p>
+                <CurrencyToggle />
+              </div>
+            )}
+            {!showGreeting && <div className="flex items-center justify-end"><CurrencyToggle /></div>}
+            <div className={`${showGreeting ? "mt-1.5" : "mt-0"} flex items-center gap-3`}>
+              <button
+                type="button"
+                onClick={() => setSearchOpen(true)}
+                className="flex flex-1 items-center gap-3 rounded-2xl border border-border bg-background px-4 py-3 text-left shadow-[0_8px_24px_-20px_color-mix(in_oklab,var(--color-foreground)_30%,transparent)] press"
               >
                 <Search className="size-4 text-muted-foreground" strokeWidth={1.75} />
                 <span className="text-sm text-muted-foreground">
                   Search Products, Brands, Categories
                 </span>
-              </Link>
+              </button>
               <Link
                 to="/bag"
                 className={`relative shrink-0 p-1.5 text-foreground press ${cartPulse ? "scale-110" : ""}`}
@@ -132,12 +149,83 @@ export function MobileShell({
           </header>
         )}
 
-        <main className={`flex-1 ${showHeaderSearch ? "pt-28" : ""} ${hideTabs ? "" : "pb-24"}`}>
+        <main
+          className={`animate-view-fade flex-1 ${showHeaderSearch ? "pt-[calc(7rem+env(safe-area-inset-top))]" : ""} ${hideTabs ? "" : "pb-24"}`}
+        >
           {children}
         </main>
 
+        {searchOpen && (
+          <div
+            className="fixed inset-0 z-[60] bg-foreground/35 backdrop-blur-[2px]"
+            onClick={() => setSearchOpen(false)}
+          >
+            <div
+              className="mx-auto flex h-full max-w-[430px] flex-col bg-background"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <div className="flex items-center gap-3 border-b border-border bg-background px-4 py-3 pt-[max(0.8rem,env(safe-area-inset-top))]">
+                <button type="button" onClick={() => setSearchOpen(false)} className="p-1" aria-label="Back">
+                  <ArrowLeft className="size-6" strokeWidth={1.75} />
+                </button>
+                <div className="flex flex-1 items-center gap-3 rounded-2xl border border-border bg-background px-3 py-2.5">
+                  <Search className="size-4 text-muted-foreground" strokeWidth={1.75} />
+                  <input
+                    autoFocus
+                    value={searchText}
+                    onChange={(event) => setSearchText(event.target.value)}
+                    placeholder="Search products, brands"
+                    className="w-full bg-transparent text-base focus:outline-none"
+                    style={{ fontSize: "16px" }}
+                    inputMode="search"
+                  />
+                </div>
+              </div>
+
+              <div className="flex items-center gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
+                <button type="button" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold press">
+                  <ArrowUpDown className="size-3.5" /> Sort
+                </button>
+                <button type="button" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold press">
+                  <SlidersHorizontal className="size-3.5" /> Filter
+                </button>
+              </div>
+
+              <div className="flex-1 space-y-2 overflow-y-auto px-4 pb-6">
+                {searchResults.length === 0 ? (
+                  <p className="rounded-2xl bg-surface p-4 text-sm text-muted-foreground">
+                    No items match your search.
+                  </p>
+                ) : (
+                  searchResults.map((product) => (
+                    <button
+                      key={product.id}
+                      type="button"
+                      onClick={() => {
+                        setSearchOpen(false);
+                        setSearchText("");
+                        navigate({ to: "/product/$id", params: { id: product.id } });
+                      }}
+                      className="flex w-full items-center gap-3 rounded-2xl border border-border bg-background p-3 text-left press"
+                    >
+                      <img src={product.image} alt={product.name} className="size-16 rounded-xl object-cover" />
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate text-sm font-semibold text-[color:var(--color-heading)]">{product.name}</p>
+                        <p className="text-xs text-muted-foreground">{product.brand}</p>
+                      </div>
+                    </button>
+                  ))
+                )}
+              </div>
+            </div>
+          </div>
+        )}
+
         {!hideTabs && (
-          <nav className="fixed bottom-0 left-1/2 z-50 grid w-full max-w-[430px] -translate-x-1/2 grid-cols-4 items-center border-t border-border bg-background px-2 pb-[max(env(safe-area-inset-bottom),1rem)] pt-2">
+          <nav
+            className="fixed inset-x-0 bottom-0 z-50 grid w-full grid-cols-4 items-center border-t border-border bg-background px-2 pt-2"
+            style={{ paddingBottom: "max(0.9rem, env(safe-area-inset-bottom))" }}
+          >
             {tabs.map((t) => {
               const active = t.to === "/" ? pathname === "/" : pathname.startsWith(t.to);
               const Icon = t.icon;

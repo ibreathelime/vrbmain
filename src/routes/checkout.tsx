@@ -5,9 +5,10 @@ import { useCurrency } from "@/lib/currency-context";
 import { ArrowLeft, ChevronRight, Plus, Minus } from "lucide-react";
 import { useState, useEffect } from "react";
 import { useAuth } from "@/lib/auth-context";
+import { supabase } from "@/integrations/supabase/client";
+import { formatNaira, type OrderQuote } from "@/lib/money";
+import { resumePaystackTransaction } from "@/lib/paystack";
 import { toast } from "sonner";
-import { chargeWithPaystack, getPaystackKey } from "@/lib/paystack";
-import { splitOrderByBrand } from "@/lib/commerce";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -25,6 +26,7 @@ export const Route = createFileRoute("/checkout")({
 const ADDR_KEY = "urbania.address.v1";
 
 type Address = {
+  id?: string;
   fullName: string;
   email: string;
   phone: string;
@@ -42,6 +44,7 @@ function CheckoutPage() {
   const { user } = useAuth();
   const [address, setAddress] = useState<Address | null>(null);
   const [placing, setPlacing] = useState(false);
+  const [quote, setQuote] = useState<OrderQuote | null>(null);
 
   useEffect(() => {
     try {
@@ -52,17 +55,14 @@ function CheckoutPage() {
     }
   }, []);
 
+  const itemCount = items.reduce((s, i) => s + i.qty, 0);
   const hasAddress = Boolean(
     address?.street && address?.city && address?.state && address?.country,
   );
-  const serviceCharge = Math.round(subtotal * 0.03);
-  const shipping = hasAddress && items.length ? 2500 : null;
-  const tax = hasAddress ? Math.round(subtotal * 0.075) : null;
-  const total = subtotal + (shipping ?? 0) + (tax ?? 0) + serviceCharge;
-  const itemCount = items.reduce((s, i) => s + i.qty, 0);
-  const brandBreakdown = splitOrderByBrand(
-    items.map((item) => ({ brand: item.brand, qty: item.qty, unitPrice: item.unitPrice })),
-  );
+  const shipping = hasAddress ? quote?.deliveryKobo ?? 0 : 0;
+  const tax = quote?.vatKobo ?? 0;
+  const serviceCharge = quote?.serviceFeeKobo ?? 0;
+  const total = quote?.totalKobo ?? subtotal;
 
   const handlePlace = async () => {
     if (!user) {
@@ -70,7 +70,7 @@ function CheckoutPage() {
       navigate({ to: "/sign-in", search: { redirect: "/checkout" } });
       return;
     }
-    if (!address) {
+    if (!address?.id) {
       toast.error("Add a shipping address");
       return;
     }
@@ -78,70 +78,51 @@ function CheckoutPage() {
       toast.error("Your cart is empty");
       return;
     }
+
     setPlacing(true);
-    const orderNumber = "XX" + Math.random().toString(36).slice(2, 6).toUpperCase();
+    const toastId = toast.loading("Preparing your order…");
+
     try {
-      let paymentRef: string | null = null;
-      if (getPaystackKey()) {
-        const toastId = toast.loading("Opening Paystack…");
-        try {
-          const res = await chargeWithPaystack({
-            email: address.email || user.email || "",
-            amountNaira: total,
-            reference: `VRB-${orderNumber}-${Date.now()}`,
-            metadata: { orderNumber, itemCount },
-          });
-          toast.dismiss(toastId);
-          if (res.status !== "success") {
-            toast.error("Payment cancelled");
-            setPlacing(false);
-            return;
-          }
-          paymentRef = res.reference;
-        } catch (e) {
-          toast.dismiss(toastId);
-          toast.error((e as Error).message || "Payment failed");
-          setPlacing(false);
-          return;
-        }
-      } else {
-        toast.message("Test mode — Paystack key not set. Skipping live charge.");
+      // The server prices the cart. We send item IDs and quantities only.
+      const { data, error } = await supabase.functions.invoke("checkout-initialize", {
+        body: {
+          items: items.map((i) => ({
+            productId: i.productId,
+            qty: i.qty,
+            size: i.size ?? null,
+          })),
+          addressId: address.id,
+        },
+      });
+
+      toast.dismiss(toastId);
+
+      if (error || data?.error) {
+        toast.error(data?.error ?? "Could not start checkout");
+        setPlacing(false);
+        return;
       }
-      const orderRecord = {
-        orderNumber,
-        subtotal,
-        shipping: shipping ?? 0,
-        tax: tax ?? 0,
-        serviceCharge,
-        total,
-        itemCount,
-        email: user.email,
-        address,
-        items,
-        brandBreakdown,
-        paymentMethod: "Paystack",
-        paymentRef,
-        currency: "NGN",
-        status: "Confirmed",
-        deliveryStage: "confirmed",
-        createdAt: new Date().toISOString(),
-      };
 
-      localStorage.setItem("urbania.last-order", JSON.stringify(orderRecord));
+      setQuote(data.quote);
 
-      const previousOrders = (() => {
-        try {
-          const raw = localStorage.getItem("urbania.orders.v1");
-          return raw ? JSON.parse(raw) : [];
-        } catch {
-          return [];
-        }
-      })();
-
-      localStorage.setItem("urbania.orders.v1", JSON.stringify([orderRecord, ...previousOrders]));
-      clear();
-      navigate({ to: "/order-confirmation" });
-    } finally {
+      // Open Paystack with the server's access code. No amount passed from here.
+      await resumePaystackTransaction(data.accessCode, {
+        onSuccess: () => {
+          // Do NOT mark anything paid here. The webhook does that.
+          clear();
+          navigate({
+            to: "/order-confirmation",
+            search: { ref: data.reference },
+          });
+        },
+        onCancel: () => {
+          toast.message("Payment cancelled — your order is saved as pending");
+          setPlacing(false);
+        },
+      });
+    } catch (e) {
+      toast.dismiss(toastId);
+      toast.error((e as Error).message || "Checkout failed");
       setPlacing(false);
     }
   };
@@ -233,12 +214,15 @@ function CheckoutPage() {
             </p>
 
             <div className="mt-4 space-y-2 border-t border-border pt-4 text-sm">
-              <SummaryRow label="Subtotal" value={formatPrice(subtotal)} />
+              <SummaryRow
+                label="Subtotal"
+                value={quote ? formatNaira(quote.subtotalKobo) : formatPrice(subtotal)}
+              />
               {hasAddress ? (
                 <>
-                  <SummaryRow label="Shipping" value={formatPrice(shipping ?? 0)} />
-                  <SummaryRow label="Tax" value={formatPrice(tax ?? 0)} />
-                  <SummaryRow label="Service charge" value={formatPrice(serviceCharge)} muted />
+                  <SummaryRow label="Shipping" value={formatNaira(shipping)} />
+                  <SummaryRow label="Tax" value={formatNaira(tax)} />
+                  <SummaryRow label="Service charge" value={formatNaira(serviceCharge)} muted />
                 </>
               ) : (
                 <p className="text-xs text-muted-foreground">
@@ -254,7 +238,9 @@ function CheckoutPage() {
         <div className="fixed bottom-0 left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-border bg-background px-4 pb-6 pt-3">
           <p className="mb-2 text-center text-xs tracking-tight text-muted-foreground">
             Total {hasAddress ? "(incl. tax & shipping)" : "(address needed for final fees)"}:{" "}
-            <span className="font-semibold text-foreground tabular-nums">{formatPrice(total)}</span>
+            <span className="font-semibold text-foreground tabular-nums">
+              {quote ? formatNaira(quote.totalKobo) : formatPrice(total)}
+            </span>
           </p>
           <button
             onClick={handlePlace}

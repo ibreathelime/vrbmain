@@ -1,4 +1,3 @@
-import { Link, useNavigate } from "@tanstack/react-router";
 import { ShoppingBag } from "lucide-react";
 import type { Product } from "@/lib/data";
 import { getBrand } from "@/lib/data";
@@ -7,6 +6,9 @@ import { useCart } from "@/lib/cart-context";
 import { toast } from "sonner";
 import { AvailabilityBadge } from "./AvailabilityBadge";
 import { VerifiedBadge } from "./VerifiedBadge";
+import { ProductPage } from "@/routes/product.$id";
+import { useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 export function ProductCard({
   product,
@@ -18,7 +20,24 @@ export function ProductCard({
   const { format: formatPrice } = useCurrency();
   const { addItem } = useCart();
   const brand = getBrand(product.brandSlug);
-  const navigate = useNavigate();
+  const [sheetOpen, setSheetOpen] = useState(false);
+  const [sheetOffset, setSheetOffset] = useState(0);
+  const dragStartY = useRef<number | null>(null);
+
+  useEffect(() => {
+    if (!sheetOpen || typeof document === "undefined") return;
+    const previousOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.body.style.overflow = previousOverflow;
+    };
+  }, [sheetOpen]);
+
+  const closeSheet = () => {
+    setSheetOpen(false);
+    setSheetOffset(0);
+    dragStartY.current = null;
+  };
 
   const commitAdd = (size: string) => {
     addItem({
@@ -43,57 +62,91 @@ export function ProductCard({
   };
 
   return (
-    <Link to="/product/$id" params={{ id: product.id }} className="block space-y-2">
-      <div className="aspect-square w-full overflow-hidden rounded-2xl bg-surface">
-        <img
-          src={product.image}
-          alt={product.name}
-          width={600}
-          height={600}
-          loading="lazy"
-          className="block size-full object-cover"
-        />
-      </div>
-      <div className="flex items-start justify-between gap-2">
-        <div className="min-w-0 flex-1">
-          <h3 className="truncate text-[13px] font-semibold uppercase tracking-tight text-[color:var(--color-heading)]">
-            {product.name}
-          </h3>
-          <div className="flex items-center gap-1.5">
-            <button
-              type="button"
-              onClick={(e) => {
-                e.preventDefault();
-                e.stopPropagation();
-                navigate({ to: "/brands/$slug", params: { slug: product.brandSlug } });
-              }}
-              className="truncate text-[11px] text-muted-foreground underline-offset-2 hover:underline"
-            >
-              {product.brand}
-            </button>
-            {brand?.verified && <VerifiedBadge size="xs" />}
-          </div>
-          <p className="mt-0.5 text-xs font-semibold text-[color:var(--color-price)]">
-            {formatPrice(product.price)}
-          </p>
-          <div className="mt-1">
-            <AvailabilityBadge
-              availability={product.availability}
-              leadTimeDays={product.leadTimeDays}
-              compact
+    <>
+      <div className="block space-y-2">
+        <button type="button" onClick={() => setSheetOpen(true)} className="block w-full text-left">
+          <div className="aspect-square w-full overflow-hidden rounded-2xl bg-surface">
+            <img
+              src={product.image}
+              alt={product.name}
+              width={600}
+              height={600}
+              loading="lazy"
+              className="block size-full object-cover"
             />
           </div>
-        </div>
-        {showHeart && (
-          <button
-            onClick={handleAdd}
-            aria-label="Add to cart"
-            className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-foreground bg-background text-foreground press hover:bg-foreground hover:text-background"
-          >
-            <ShoppingBag className="size-4" strokeWidth={2} />
+        </button>
+        <div className="flex items-start justify-between gap-2">
+          <button type="button" onClick={() => setSheetOpen(true)} className="min-w-0 flex-1 text-left">
+            <h3 className="truncate text-[13px] font-semibold uppercase tracking-tight text-[color:var(--color-heading)]">
+              {product.name}
+            </h3>
+            <div className="flex items-center gap-1.5">
+              <span className="truncate text-[11px] text-muted-foreground underline-offset-2">
+                {product.brand}
+              </span>
+              {brand?.verified && <VerifiedBadge size="xs" />}
+            </div>
+            <p className="mt-0.5 text-xs font-semibold text-[color:var(--color-price)]">
+              {formatPrice(product.price)}
+            </p>
+            <div className="mt-1">
+              <AvailabilityBadge
+                availability={product.availability}
+                leadTimeDays={product.leadTimeDays}
+                compact
+              />
+            </div>
           </button>
-        )}
+          {showHeart && (
+            <button
+              onClick={handleAdd}
+              aria-label="Add to cart"
+              className="inline-flex size-9 shrink-0 items-center justify-center rounded-full border-2 border-foreground bg-background text-foreground press hover:bg-foreground hover:text-background"
+            >
+              <ShoppingBag className="size-4" strokeWidth={2} />
+            </button>
+          )}
+        </div>
       </div>
-    </Link>
+
+      {sheetOpen &&
+        typeof document !== "undefined" &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[70] flex items-end justify-center bg-foreground/55 backdrop-blur-[2px]"
+            onClick={closeSheet}
+          >
+            <div
+              className="relative h-[92vh] w-full max-w-[430px] overflow-hidden rounded-t-[28px] border border-border bg-background shadow-[0_-24px_80px_rgba(15,23,42,0.25)]"
+              onClick={(e) => e.stopPropagation()}
+              onTouchStart={(e) => {
+                dragStartY.current = e.touches[0]?.clientY ?? null;
+              }}
+              onTouchMove={(e) => {
+                if (dragStartY.current === null) return;
+                const nextOffset = Math.max(0, (e.touches[0]?.clientY ?? 0) - dragStartY.current);
+                setSheetOffset(nextOffset);
+              }}
+              onTouchEnd={() => {
+                if (sheetOffset > 120) {
+                  closeSheet();
+                  return;
+                }
+                setSheetOffset(0);
+                dragStartY.current = null;
+              }}
+              style={{
+                transform: `translateY(${sheetOffset}px)`,
+                transition: sheetOffset ? "none" : "transform 220ms ease",
+              }}
+            >
+              <div className="absolute left-1/2 top-2 h-1.5 w-12 -translate-x-1/2 rounded-full bg-border" />
+              <ProductPage embedded onClose={closeSheet} productId={product.id} />
+            </div>
+          </div>,
+          document.body,
+        )}
+    </>
   );
 }

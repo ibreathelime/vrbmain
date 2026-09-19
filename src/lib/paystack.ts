@@ -115,3 +115,43 @@ export function chargeWithPaystack(input: PaystackChargeInput): Promise<{
     })();
   });
 }
+
+export function resumePaystackTransaction(
+  accessCode: string,
+  handlers?: {
+    onSuccess?: (tx: { reference?: string; status?: string }) => void;
+    onCancel?: () => void;
+  },
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    void (async () => {
+      try {
+        await loadScript();
+      } catch (e) {
+        reject(e as Error);
+        return;
+      }
+
+      const PaystackPop = window.PaystackPop as Record<string, unknown> | undefined;
+      if (!PaystackPop || typeof PaystackPop.resumeTransaction !== "function") {
+        reject(new Error("Paystack resumeTransaction is unavailable"));
+        return;
+      }
+
+      try {
+        PaystackPop.resumeTransaction(accessCode, {
+          onSuccess: (tx: { reference?: string; status?: string }) => {
+            handlers?.onSuccess?.(tx);
+            resolve();
+          },
+          onCancel: () => {
+            handlers?.onCancel?.();
+            resolve();
+          },
+        });
+      } catch (error) {
+        reject(error as Error);
+      }
+    })();
+  });
+}

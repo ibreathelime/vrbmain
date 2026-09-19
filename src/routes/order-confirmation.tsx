@@ -13,8 +13,12 @@ import {
 import { useEffect, useMemo, useState } from "react";
 import { useCurrency } from "@/lib/currency-context";
 import type { CartItem } from "@/lib/cart-context";
+import { supabase } from "@/integrations/supabase/client";
 
 export const Route = createFileRoute("/order-confirmation")({
+  validateSearch: (search: Record<string, unknown>) => ({
+    ref: typeof search.ref === "string" && search.ref ? search.ref : null,
+  }),
   head: () => ({
     meta: [
       { title: "Order Confirmed — Vrbania" },
@@ -43,6 +47,7 @@ type LastOrder = {
   email?: string;
   currency?: string;
   paymentMethod?: string;
+  payment_status?: string;
   address?: {
     fullName?: string;
     phone?: string;
@@ -63,6 +68,7 @@ type LastOrder = {
 };
 
 function ConfirmPage() {
+  const { ref } = Route.useSearch();
   const { format: formatPrice } = useCurrency();
   const [order, setOrder] = useState<LastOrder | null>(null);
   const [rating, setRating] = useState(0);
@@ -70,21 +76,84 @@ function ConfirmPage() {
   const [reviewSaved, setReviewSaved] = useState(false);
 
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem("urbania.last-order");
-      if (raw) setOrder(JSON.parse(raw));
-    } catch {
+    if (!ref) {
       setOrder(null);
+      return;
     }
-  }, []);
+
+    let cancelled = false;
+
+    const loadOrder = async () => {
+      const { data, error } = await supabase
+        .from("orders")
+        .select("*")
+        .eq("reference", ref)
+        .maybeSingle();
+
+      if (cancelled) return;
+
+      if (error) {
+        console.error("Failed to load order by reference", error);
+        setOrder(null);
+        return;
+      }
+
+      if (!data) {
+        setOrder(null);
+        return;
+      }
+
+      const shippingAddress =
+        typeof data.shipping_address === "object" && data.shipping_address
+          ? (data.shipping_address as Record<string, unknown>)
+          : {};
+
+      setOrder({
+        orderNumber: String(data.order_number ?? "—"),
+        subtotal: Number(data.subtotal_cents ?? 0) / 100,
+        shipping: Number(data.shipping_cents ?? 0) / 100,
+        tax: Number(data.tax_cents ?? 0) / 100,
+        total: Number(data.total_cents ?? 0) / 100,
+        itemCount: 0,
+        email: typeof data.user_id === "string" ? undefined : undefined,
+        currency: data.currency ?? "NGN",
+        paymentMethod: "Paystack",
+        payment_status: typeof data.payment_status === "string" ? data.payment_status : undefined,
+        address: {
+          fullName: typeof shippingAddress.full_name === "string" ? shippingAddress.full_name : undefined,
+          phone: typeof shippingAddress.phone === "string" ? shippingAddress.phone : undefined,
+          street: typeof shippingAddress.street === "string" ? shippingAddress.street : undefined,
+          city: typeof shippingAddress.city === "string" ? shippingAddress.city : undefined,
+          state: typeof shippingAddress.state === "string" ? shippingAddress.state : undefined,
+          country: typeof shippingAddress.country === "string" ? shippingAddress.country : undefined,
+        },
+        status: typeof data.status === "string" ? data.status : undefined,
+      });
+    };
+
+    void loadOrder();
+
+    const interval = setInterval(() => {
+      void loadOrder();
+    }, 3000);
+
+    return () => {
+      cancelled = true;
+      clearInterval(interval);
+    };
+  }, [ref]);
+
+  const isPaymentPending = !order || (order.payment_status ?? order.status) !== "paid";
 
   const stageMeta = useMemo(() => {
     const stage = order?.deliveryStage ?? "confirmed";
     const map = {
       confirmed: {
-        label: "Confirmed",
-        progress: 18,
-        note: "Payment confirmed. Brands are preparing your order.",
+        label: isPaymentPending ? "Confirming payment..." : "Confirmed",
+        progress: isPaymentPending ? 12 : 18,
+        note: isPaymentPending
+          ? "We are confirming your payment with Paystack before the order is released to the brand partners."
+          : "Payment confirmed. Brands are preparing your order.",
       },
       available_for_delivery: {
         label: "Available for delivery",
@@ -144,9 +213,13 @@ function ConfirmPage() {
           <div className="mb-3 flex size-12 items-center justify-center rounded-full bg-primary/10 text-primary">
             <PackageCheck className="size-7" />
           </div>
-          <h1 className="text-xl font-bold">Order confirmed</h1>
+          <h1 className="text-xl font-bold">
+            {isPaymentPending ? "Confirming payment..." : "Order confirmed"}
+          </h1>
           <p className="mt-2 text-sm text-muted-foreground">
-            Your order is locked in and your brand partners can now prepare fulfillment.
+            {isPaymentPending
+              ? "We are verifying your payment. This page updates automatically once the payment is marked paid."
+              : "Your order is locked in and your brand partners can now prepare fulfillment."}
           </p>
           <div className="mt-4 flex items-end justify-between gap-4">
             <div>
@@ -156,7 +229,7 @@ function ConfirmPage() {
               <p className="text-lg font-bold text-foreground">{order?.orderNumber ?? "—"}</p>
             </div>
             <span className="rounded-full bg-background px-3 py-1 text-[11px] font-semibold text-primary">
-              Confirmed
+              {isPaymentPending ? "Pending" : "Confirmed"}
             </span>
           </div>
         </div>

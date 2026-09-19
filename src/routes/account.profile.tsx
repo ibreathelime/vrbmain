@@ -107,7 +107,7 @@ function AccountProfilePage() {
   return (
     <MobileShell showSearch={false}>
       <div className="px-5 pt-4 pb-28">
-        <div className="relative mb-6 flex items-center justify-center">
+        <div className="sticky-page-header mb-6 flex items-center justify-center rounded-b-2xl px-1 py-2">
           <button onClick={() => history.back()} className="absolute left-0 p-1" aria-label="Back">
             <ArrowLeft className="size-6" strokeWidth={1.75} />
           </button>
