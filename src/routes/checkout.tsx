@@ -9,6 +9,7 @@ import { supabase } from "@/integrations/supabase/client";
 import { formatNaira, type OrderQuote } from "@/lib/money";
 import { resumePaystackTransaction } from "@/lib/paystack";
 import { toast } from "sonner";
+import { FunctionsHttpError } from "@supabase/supabase-js";
 
 export const Route = createFileRoute("/checkout")({
   head: () => ({
@@ -95,10 +96,20 @@ function CheckoutPage() {
         },
       });
 
-      toast.dismiss(toastId);
+            toast.dismiss(toastId);
 
-      if (error || data?.error) {
-        toast.error(data?.error ?? "Could not start checkout");
+      if (error) {
+        let message = "Could not start checkout";
+        if (error instanceof FunctionsHttpError) {
+          try {
+            const body = await error.context.json();
+            message = body?.error ?? message;
+          } catch {
+            // response wasn't JSON — keep the generic message
+          }
+        }
+        console.error("Checkout failed:", message, error);
+        toast.error(message);
         setPlacing(false);
         return;
       }
