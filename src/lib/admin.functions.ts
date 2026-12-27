@@ -82,9 +82,43 @@ async function listAllAuthUsersWithRoles() {
 
 export const claimFirstAdmin = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
-  .handler(async ({ context }) => {
-    const { supabase } = context;
-    const { error } = await supabase.rpc("claim_first_admin");
+  .inputValidator((input: unknown) =>
+    z.object({ bootstrap_token: z.string().min(32).max(256) }).parse(input),
+  )
+  .handler(async ({ context, data }) => {
+    const bootstrapToken = process.env.ADMIN_BOOTSTRAP_TOKEN;
+    const bootstrapEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
+    const claimEmail =
+      typeof context.claims.email === "string"
+        ? context.claims.email.trim().toLowerCase()
+        : "";
+
+    if (!bootstrapToken || !bootstrapEmail) {
+      throw new Error("Deployment-controlled admin bootstrap is not configured");
+    }
+    if (data.bootstrap_token !== bootstrapToken) {
+      throw new Error("Invalid admin bootstrap token");
+    }
+    if (!claimEmail || claimEmail !== bootstrapEmail) {
+      throw new Error("This account is not authorized to bootstrap an admin");
+    }
+
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { data: admins, error: adminError } = await supabaseAdmin
+      .from("user_roles")
+      .select("user_id")
+      .eq("role", "admin")
+      .limit(1);
+
+    if (adminError) throw new Error(adminError.message);
+    if ((admins?.length ?? 0) > 0) {
+      throw new Error("A super admin already exists");
+    }
+
+    const { error } = await supabaseAdmin
+      .from("user_roles")
+      .insert({ user_id: context.userId, role: "admin" });
+
     if (error) throw new Error(error.message);
     return { ok: true };
   });

@@ -552,7 +552,6 @@ export type Database = {
         Returns: boolean;
       };
       admin_stats: { Args: never; Returns: Json };
-      claim_first_admin: { Args: never; Returns: boolean };
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"];

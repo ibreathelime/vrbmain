@@ -3,7 +3,7 @@ import { useState } from "react";
 import { supabase } from "@/integrations/supabase/client";
 import { toast } from "sonner";
 import { Spinner } from "@/components/Spinner";
-import { Shield, ArrowRight } from "lucide-react";
+import { Shield } from "lucide-react";
 import { useAuth } from "@/lib/auth-context";
 import { useEffect } from "react";
 import { useServerFn } from "@tanstack/react-start";
@@ -26,8 +26,6 @@ function AdminLogin() {
   const findUser = useServerFn(adminFindUserByEmail);
   const fetchAdmin = useServerFn(checkIsAdmin);
   const adminQ = useQuery({ queryKey: ["is-admin"], queryFn: () => fetchAdmin(), enabled: !!user });
-  const canClaim = user && adminQ.data && !adminQ.data.isAdmin && !adminQ.data.hasAnyAdmin;
-
   useEffect(() => {
     if (user) {
       setEmail(user.email ?? "");
@@ -155,15 +153,9 @@ function AdminLogin() {
 
           {revealHelp && (
             <div className="mt-3 space-y-3">
-              {canClaim ? (
-                <div className="rounded-xl border border-primary/20 bg-primary/5 p-3 text-xs text-foreground">
-                  No super admin is assigned right now. Sign in with the account you want to own the
-                  platform, then continue to claim it from the next screen.
-                </div>
-              ) : null}
               <p className="text-xs text-muted-foreground">
-                If an admin already exists, only that account can manage platform access. If none
-                exists, the currently signed-in account can claim ownership.
+                If an admin already exists, only that account can manage platform access. Initial
+                super-admin setup must be performed by the deployment administrator.
               </p>
               {adminQ.data?.isAdmin && (
                 <form
@@ -192,15 +184,6 @@ function AdminLogin() {
             </div>
           )}
         </div>
-        {canClaim ? (
-          <button
-            type="button"
-            onClick={() => navigate({ to: "/admin" })}
-            className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3 text-sm font-semibold text-primary-foreground"
-          >
-            Continue to claim Super Admin <ArrowRight className="size-4" />
-          </button>
-        ) : null}
         <p className="mt-3 text-center text-xs text-muted-foreground">
           <Link to="/" className="underline">
             ← Back to store

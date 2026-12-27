@@ -54,7 +54,7 @@ export function WelcomeModal() {
           <span className="font-display text-2xl font-extrabold tracking-tight">V</span>
         </div>
         <h2 className="text-2xl font-bold tracking-tight text-[color:var(--color-heading)]">
-          Welcome to vrbania
+          Welcome to Vrbania
         </h2>
         <p className="mt-2 text-sm text-muted-foreground">
           Verified streetwear, direct from your favourite brands.
@@ -74,7 +74,7 @@ export function WelcomeModal() {
             }}
             className="block w-full rounded-full border-2 border-foreground py-3.5 text-sm font-semibold text-foreground press"
           >
-            Sell on vrbania
+            Sell on Vrbania
           </button>
         </div>
       </div>

@@ -1,7 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
+import { useQuery } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
-import { checkIsAdmin, claimFirstAdmin, adminStats } from "@/lib/admin.functions";
+import { checkIsAdmin, adminStats } from "@/lib/admin.functions";
 import {
   Users,
   Store,
@@ -13,7 +13,6 @@ import {
   ArrowRight,
 } from "lucide-react";
 import { Link } from "@tanstack/react-router";
-import { toast } from "sonner";
 import { Spinner } from "@/components/Spinner";
 
 export const Route = createFileRoute("/admin/")({
@@ -23,24 +22,12 @@ export const Route = createFileRoute("/admin/")({
 function AdminOverview() {
   const fetchAdmin = useServerFn(checkIsAdmin);
   const fetchStats = useServerFn(adminStats);
-  const claim = useServerFn(claimFirstAdmin);
-  const qc = useQueryClient();
 
   const adminQ = useQuery({ queryKey: ["is-admin"], queryFn: () => fetchAdmin() });
   const statsQ = useQuery({
     queryKey: ["admin-stats"],
     queryFn: () => fetchStats(),
     enabled: adminQ.data?.isAdmin === true,
-  });
-
-  const claimMut = useMutation({
-    mutationFn: () => claim(),
-    onSuccess: async () => {
-      toast.success("You are now the super admin");
-      await qc.invalidateQueries({ queryKey: ["is-admin"] });
-      await qc.invalidateQueries({ queryKey: ["admin-stats"] });
-    },
-    onError: (e: Error) => toast.error(e.message),
   });
 
   if (adminQ.isLoading)
@@ -55,24 +42,11 @@ function AdminOverview() {
     return (
       <div className="rounded-2xl border border-dashed border-primary/50 bg-primary/5 p-8 text-center">
         <Shield className="mx-auto mb-3 size-8 text-primary" />
-        <h2 className="text-lg font-bold">Set up Super Admin</h2>
+        <h2 className="text-lg font-bold">Super Admin setup required</h2>
         <p className="mt-2 text-sm text-muted-foreground">
-          No super admin exists yet. Claim the role for your account to manage the entire Vrbania
-          platform.
+          No super admin exists yet. Bootstrap access must be completed by the deployment
+          administrator using the protected server setup.
         </p>
-        <button
-          onClick={() => claimMut.mutate()}
-          disabled={claimMut.isPending}
-          className="mt-5 inline-flex items-center justify-center gap-2 rounded-full bg-foreground px-5 py-3 text-sm font-semibold text-background press disabled:opacity-60"
-        >
-          {claimMut.isPending ? (
-            <>
-              <Spinner /> Claiming…
-            </>
-          ) : (
-            "Claim Super Admin"
-          )}
-        </button>
       </div>
     );
   }
