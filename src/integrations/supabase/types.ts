@@ -231,6 +231,8 @@ export type Database = {
           currency: string;
           id: string;
           order_number: string;
+          payment_status: string;
+          paystack_reference: string | null;
           shipping_address: Json;
           shipping_cents: number;
           status: Database["public"]["Enums"]["order_status"];
@@ -245,6 +247,8 @@ export type Database = {
           currency?: string;
           id?: string;
           order_number: string;
+          payment_status?: string;
+          paystack_reference?: string | null;
           shipping_address: Json;
           shipping_cents?: number;
           status?: Database["public"]["Enums"]["order_status"];
@@ -259,6 +263,8 @@ export type Database = {
           currency?: string;
           id?: string;
           order_number?: string;
+          payment_status?: string;
+          paystack_reference?: string | null;
           shipping_address?: Json;
           shipping_cents?: number;
           status?: Database["public"]["Enums"]["order_status"];

@@ -69,9 +69,19 @@ function AccountPasswordPage() {
               </p>
             </div>
           </div>
-          <PasswordField label="New password" value={password} onChange={setPassword} autoComplete="new-password" />
+          <PasswordField
+            label="New password"
+            value={password}
+            onChange={setPassword}
+            autoComplete="new-password"
+          />
           <PasswordStrength password={password} />
-          <PasswordField label="Confirm password" value={confirm} onChange={setConfirm} autoComplete="new-password" />
+          <PasswordField
+            label="Confirm password"
+            value={confirm}
+            onChange={setConfirm}
+            autoComplete="new-password"
+          />
         </form>
       </div>
 

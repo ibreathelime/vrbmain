@@ -73,7 +73,9 @@ function SectionHeader({
 }) {
   return (
     <div className="mb-4 flex items-end justify-between px-5">
-      <h2 className="text-sm font-bold tracking-tight text-[color:var(--color-heading)]">{title}</h2>
+      <h2 className="text-sm font-bold tracking-tight text-[color:var(--color-heading)]">
+        {title}
+      </h2>
       <Link to={href} search={search} className="text-xs font-medium text-primary underline">
         See All
       </Link>

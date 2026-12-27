@@ -1,13 +1,10 @@
 import { createServerFn } from "@tanstack/react-start";
 import { z } from "zod";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { requireSupabaseAuth } from "@/integrations/supabase/auth-middleware";
+import type { Database } from "@/integrations/supabase/types";
 
-type SupabaseRpcClient = {
-  rpc: (
-    name: string,
-    args?: Record<string, unknown>,
-  ) => Promise<{ data: unknown; error: { message: string } | null }>;
-};
+type SupabaseRpcClient = Pick<SupabaseClient<Database>, "rpc">;
 
 async function requireAdminAccess(supabase: SupabaseRpcClient, userId: string) {
   const { data, error } = await supabase.rpc("has_role", {
@@ -89,9 +86,7 @@ export const claimFirstAdmin = createServerFn({ method: "POST" })
     const bootstrapToken = process.env.ADMIN_BOOTSTRAP_TOKEN;
     const bootstrapEmail = process.env.ADMIN_BOOTSTRAP_EMAIL?.trim().toLowerCase();
     const claimEmail =
-      typeof context.claims.email === "string"
-        ? context.claims.email.trim().toLowerCase()
-        : "";
+      typeof context.claims.email === "string" ? context.claims.email.trim().toLowerCase() : "";
 
     if (!bootstrapToken || !bootstrapEmail) {
       throw new Error("Deployment-controlled admin bootstrap is not configured");
@@ -333,31 +328,7 @@ export const adminSetPayoutStatus = createServerFn({ method: "POST" })
 const HOUSE_CATS = ["office_wear", "casuals", "sportswear", "street_core"] as const;
 export type HouseCategory = (typeof HOUSE_CATS)[number];
 
-type SupabaseRowClient = {
-  from: (table: string) => {
-    select: (columns: string) => {
-      eq: (
-        column: string,
-        value: string,
-      ) => {
-        maybeSingle: () => Promise<{
-          data: { id?: string } | null;
-          error: { message: string } | null;
-        }>;
-      };
-      insert: (row: Record<string, unknown>) => {
-        select: (columns: string) => {
-          single: () => Promise<{
-            data: { id: string } | null;
-            error: { message: string } | null;
-          }>;
-        };
-      };
-    };
-  };
-};
-
-async function getOrCreateOriginalsBrand(supabase: SupabaseRowClient) {
+async function getOrCreateOriginalsBrand(supabase: SupabaseClient<Database>) {
   const { data: existing } = await supabase
     .from("brands")
     .select("id")

@@ -23,6 +23,9 @@ function SettingsPage() {
   const upload = useServerFn(uploadImageAsset);
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["my-brand"], queryFn: () => fetchBrand() });
+  const brand = q.data?.brand as
+    | (NonNullable<typeof q.data>["brand"] & { size_chart_url?: string | null })
+    | null;
 
   const [form, setForm] = useState({
     name: "",
@@ -37,8 +40,8 @@ function SettingsPage() {
   });
 
   useEffect(() => {
-    if (q.data?.brand) {
-      const b = q.data.brand as typeof q.data.brand & { size_chart_url?: string | null };
+    if (brand) {
+      const b = brand;
       setForm({
         name: b.name ?? "",
         description: b.description ?? "",
@@ -51,7 +54,7 @@ function SettingsPage() {
         size_chart_url: b.size_chart_url ?? "",
       });
     }
-  }, [q.data?.brand]);
+  }, [brand]);
 
   const mut = useMutation({
     mutationFn: () =>

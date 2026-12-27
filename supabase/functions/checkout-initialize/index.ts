@@ -32,7 +32,10 @@ Deno.serve(async (req) => {
     const authHeader = req.headers.get("Authorization") ?? "";
     const caller = userClient(authHeader);
 
-    const { data: { user }, error: authErr } = await caller.auth.getUser();
+    const {
+      data: { user },
+      error: authErr,
+    } = await caller.auth.getUser();
     if (authErr || !user) {
       return json({ error: "Not signed in" }, 401);
     }
@@ -53,7 +56,9 @@ Deno.serve(async (req) => {
 
     const { data: products, error: prodErr } = await db
       .from("products")
-      .select("id, name, price_kobo, is_published, availability, lead_time_days, brand_id, brands(id, name, commission_bps, is_active)")
+      .select(
+        "id, name, price_kobo, is_published, availability, lead_time_days, brand_id, brands(id, name, commission_bps, is_active)",
+      )
       .in("id", productIds);
 
     if (prodErr) throw prodErr;

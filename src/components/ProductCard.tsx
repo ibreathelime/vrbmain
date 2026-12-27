@@ -77,7 +77,11 @@ export function ProductCard({
           </div>
         </button>
         <div className="flex items-start justify-between gap-2">
-          <button type="button" onClick={() => setSheetOpen(true)} className="min-w-0 flex-1 text-left">
+          <button
+            type="button"
+            onClick={() => setSheetOpen(true)}
+            className="min-w-0 flex-1 text-left"
+          >
             <h3 className="truncate text-[13px] font-semibold uppercase tracking-tight text-[color:var(--color-heading)]">
               {product.name}
             </h3>

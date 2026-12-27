@@ -65,7 +65,9 @@ function BrandsIndex() {
             <ArrowLeft className="size-6" strokeWidth={1.75} />
           </button>
           <div className="flex-1">
-            <h1 className="text-lg font-bold tracking-tight text-[color:var(--color-heading)]">Brands</h1>
+            <h1 className="text-lg font-bold tracking-tight text-[color:var(--color-heading)]">
+              Brands
+            </h1>
             <p className="text-[11px] text-muted-foreground">{sorted.length} verified brands</p>
           </div>
           <div className="inline-flex rounded-full border border-border p-0.5">

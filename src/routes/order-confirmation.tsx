@@ -87,7 +87,7 @@ function ConfirmPage() {
       const { data, error } = await supabase
         .from("orders")
         .select("*")
-        .eq("reference", ref)
+        .eq("paystack_reference", ref)
         .maybeSingle();
 
       if (cancelled) return;
@@ -120,12 +120,14 @@ function ConfirmPage() {
         paymentMethod: "Paystack",
         payment_status: typeof data.payment_status === "string" ? data.payment_status : undefined,
         address: {
-          fullName: typeof shippingAddress.full_name === "string" ? shippingAddress.full_name : undefined,
+          fullName:
+            typeof shippingAddress.full_name === "string" ? shippingAddress.full_name : undefined,
           phone: typeof shippingAddress.phone === "string" ? shippingAddress.phone : undefined,
           street: typeof shippingAddress.street === "string" ? shippingAddress.street : undefined,
           city: typeof shippingAddress.city === "string" ? shippingAddress.city : undefined,
           state: typeof shippingAddress.state === "string" ? shippingAddress.state : undefined,
-          country: typeof shippingAddress.country === "string" ? shippingAddress.country : undefined,
+          country:
+            typeof shippingAddress.country === "string" ? shippingAddress.country : undefined,
         },
         status: typeof data.status === "string" ? data.status : undefined,
       });
@@ -173,7 +175,7 @@ function ConfirmPage() {
       rated: { label: "Rated", progress: 100, note: "Thank you for sharing your feedback." },
     } as const;
     return map[stage] ?? map.confirmed;
-  }, [order?.deliveryStage]);
+  }, [order?.deliveryStage, isPaymentPending]);
 
   const handleSubmitReview = () => {
     if (!order || rating === 0) return;

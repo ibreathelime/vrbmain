@@ -79,7 +79,7 @@ function OrdersPage() {
 
   const openOrder = (order: OrderRecord) => {
     localStorage.setItem("urbania.last-order", JSON.stringify(order));
-    navigate({ to: "/order-confirmation" });
+    navigate({ to: "/order-confirmation", search: { ref: null } });
   };
 
   return (

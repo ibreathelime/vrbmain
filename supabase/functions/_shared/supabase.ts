@@ -31,17 +31,12 @@ function fromDict(varName: string, legacyVarName: string): string {
 
 /** Elevated. Bypasses RLS. Never send this to a browser. */
 export function adminClient(): SupabaseClient {
-  return createClient(
-    SUPABASE_URL,
-    fromDict("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY"),
-  );
+  return createClient(SUPABASE_URL, fromDict("SUPABASE_SECRET_KEYS", "SUPABASE_SERVICE_ROLE_KEY"));
 }
 
 /** Acts as the signed-in caller. RLS applies. */
 export function userClient(authHeader: string): SupabaseClient {
-  return createClient(
-    SUPABASE_URL,
-    fromDict("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY"),
-    { global: { headers: { Authorization: authHeader } } },
-  );
+  return createClient(SUPABASE_URL, fromDict("SUPABASE_PUBLISHABLE_KEYS", "SUPABASE_ANON_KEY"), {
+    global: { headers: { Authorization: authHeader } },
+  });
 }

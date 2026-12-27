@@ -137,10 +137,7 @@ export type OrderQuote = {
 // The one function that matters
 // ──────────────────────────────────────────────────────────────
 
-export function quoteOrder(
-  lines: PricedLine[],
-  opts?: { deliveryKobo?: number },
-): OrderQuote {
+export function quoteOrder(lines: PricedLine[], opts?: { deliveryKobo?: number }): OrderQuote {
   const cfg = PLATFORM_CONFIG;
 
   // 1. Group by brand and compute each brand's merchandise subtotal.
@@ -169,18 +166,14 @@ export function quoteOrder(
 
     existing.subtotalKobo += lineTotal;
     if (line.availability === "made_to_order") {
-      existing.depositKobo += Math.round(
-        (lineTotal * cfg.madeToOrderDepositBps) / 10_000,
-      );
+      existing.depositKobo += Math.round((lineTotal * cfg.madeToOrderDepositBps) / 10_000);
     }
     byBrand.set(line.brandId, existing);
   }
 
   // 2. Commission per brand.
   for (const share of byBrand.values()) {
-    share.commissionKobo = Math.round(
-      (share.subtotalKobo * share.commissionBps) / 10_000,
-    );
+    share.commissionKobo = Math.round((share.subtotalKobo * share.commissionBps) / 10_000);
     share.netPayableKobo = share.subtotalKobo - share.commissionKobo;
   }
 
@@ -193,8 +186,7 @@ export function quoteOrder(
   const serviceFeeKobo =
     subtotalKobo === 0
       ? 0
-      : cfg.serviceFeeFlatKobo +
-        Math.round((subtotalKobo * cfg.serviceFeeBps) / 10_000);
+      : cfg.serviceFeeFlatKobo + Math.round((subtotalKobo * cfg.serviceFeeBps) / 10_000);
 
   // 4. VAT — on platform fees only, unless you become merchant of record.
   let vatKobo = 0;
@@ -215,10 +207,7 @@ export function quoteOrder(
     0,
   );
   const estimatedNetMarginKobo =
-    platformCommissionKobo +
-    serviceFeeKobo -
-    estimatedPaystackFeeKobo -
-    estimatedTransferFees;
+    platformCommissionKobo + serviceFeeKobo - estimatedPaystackFeeKobo - estimatedTransferFees;
 
   return {
     subtotalKobo,

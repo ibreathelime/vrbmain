@@ -67,16 +67,22 @@ export function ProductPage({
   onClose?: () => void;
   productId?: string;
 }) {
-  const routeData = useOptionalRouteLoaderData<{ product?: (typeof getProduct extends (...args: any[]) => infer T ? T : never) }>();
-  const product = productId ? getProduct(productId) ?? routeData?.product : routeData?.product;
+  const routeData = useOptionalRouteLoaderData<{
+    product?: ReturnType<typeof getProduct>;
+  }>();
+  const product = productId ? (getProduct(productId) ?? routeData?.product) : routeData?.product;
   const detailsRef = useRef<HTMLDivElement | null>(null);
   const [scrollY, setScrollY] = useState(0);
   const brand = product ? getBrand(product.brandSlug) : null;
   const hasSizes = Boolean(product?.sizes?.length);
   const defaultSize = hasSizes ? "" : "OS";
   const gallery = product
-    ? (product.images && product.images.length > 0 ? product.images : [product.image]).filter(Boolean)
+    ? (product.images && product.images.length > 0 ? product.images : [product.image]).filter(
+        Boolean,
+      )
     : [];
+  const galleryImage = gallery[0] ?? product?.image ?? "";
+  const productIdForStorage = product?.id;
   const [selectedImage, setSelectedImage] = useState<string>(gallery[0] ?? product?.image ?? "");
   const [zoomed, setZoomed] = useState(false);
   const [qty, setQty] = useState(1);
@@ -90,9 +96,8 @@ export function ProductPage({
   const heroOpacity = 1 - stickyTitleOpacity;
 
   useEffect(() => {
-    if (!product) return;
-    setSelectedImage(gallery[0] ?? product.image);
-  }, [product?.id, product?.image, gallery.length]);
+    setSelectedImage(galleryImage);
+  }, [galleryImage]);
 
   useEffect(() => {
     if (!embedded || !detailsRef.current) return;
@@ -104,16 +109,19 @@ export function ProductPage({
   }, [embedded]);
 
   useEffect(() => {
-    if (!product) return;
+    if (!productIdForStorage) return;
     try {
       const raw = localStorage.getItem(RECENT_KEY);
       const parsed = raw ? (JSON.parse(raw) as string[]) : [];
-      const next = [product.id, ...parsed.filter((id) => id !== product.id)].slice(0, 12);
+      const next = [
+        productIdForStorage,
+        ...parsed.filter((id) => id !== productIdForStorage),
+      ].slice(0, 12);
       localStorage.setItem(RECENT_KEY, JSON.stringify(next));
     } catch {
       return;
     }
-  }, [product?.id]);
+  }, [productIdForStorage]);
 
   useEffect(() => {
     setUnitSizes((prev) => {
@@ -279,10 +287,11 @@ export function ProductPage({
 
             {product.availability === "made_to_order" && (
               <div className="rounded-xl bg-[color:var(--color-warning)]/10 p-3 text-xs text-foreground">
-                This piece is available on pre-order. Pay a <strong>{product.depositPercent}%</strong>{" "}
-                deposit now ({formatPrice((product.price * product.depositPercent) / 100)}). The
-                balance is charged when it ships, in approximately{" "}
-                <strong>{product.leadTimeDays} days</strong>.
+                This piece is available on pre-order. Pay a{" "}
+                <strong>{product.depositPercent}%</strong> deposit now (
+                {formatPrice((product.price * product.depositPercent) / 100)}). The balance is
+                charged when it ships, in approximately <strong>{product.leadTimeDays} days</strong>
+                .
               </div>
             )}
 
@@ -290,7 +299,9 @@ export function ProductPage({
 
             <div className="pt-2">
               <div className="mb-2 flex items-center justify-between">
-                <span className="text-sm font-bold text-[color:var(--color-heading)]">Quantity</span>
+                <span className="text-sm font-bold text-[color:var(--color-heading)]">
+                  Quantity
+                </span>
                 <button
                   type="button"
                   onClick={() => setFitOpen(true)}
@@ -355,19 +366,25 @@ export function ProductPage({
             </div>
 
             <Accordion type="single" collapsible className="pt-4">
-              <AccordionItem value="return-policy" className="rounded-2xl border border-border bg-surface/50 px-4">
+              <AccordionItem
+                value="return-policy"
+                className="rounded-2xl border border-border bg-surface/50 px-4"
+              >
                 <AccordionTrigger className="group text-sm font-semibold text-[color:var(--color-heading)] hover:no-underline [&>svg]:hidden">
                   <span>Return &amp; Adjustment Policy</span>
                   <span className="ml-auto flex size-6 shrink-0 items-center justify-center rounded-full border border-border text-foreground">
                     <Plus className="size-4 group-data-[state=open]:hidden" strokeWidth={2.5} />
-                    <Minus className="hidden size-4 group-data-[state=open]:block" strokeWidth={2.5} />
+                    <Minus
+                      className="hidden size-4 group-data-[state=open]:block"
+                      strokeWidth={2.5}
+                    />
                   </span>
                 </AccordionTrigger>
                 <AccordionContent className="space-y-2 text-xs leading-relaxed text-foreground/80">
                   <p>
                     <strong className="text-foreground">Ready-to-wear:</strong> returns accepted
-                    within 48 hours of delivery, provided the plastic security tag remains intact and
-                    the item is unworn.
+                    within 48 hours of delivery, provided the plastic security tag remains intact
+                    and the item is unworn.
                   </p>
                   <p>
                     <strong className="text-foreground">Security tags:</strong> any item with a
@@ -375,8 +392,8 @@ export function ProductPage({
                   </p>
                   <p>
                     <strong className="text-foreground">Made-to-order:</strong> custom fits are
-                    non-refundable. We offer adjustment-only service — the brand will alter the piece
-                    once at no cost within 14 days of delivery.
+                    non-refundable. We offer adjustment-only service — the brand will alter the
+                    piece once at no cost within 14 days of delivery.
                   </p>
                 </AccordionContent>
               </AccordionItem>
@@ -412,7 +429,9 @@ export function ProductPage({
               hasSizes && !hasSelectedSizes ? "bg-primary/60 opacity-80" : "bg-primary"
             } disabled:cursor-not-allowed disabled:opacity-60`}
           >
-            {hasSizes && !hasSelectedSizes ? "Choose Size" : `Proceed · ${formatPrice(product.price * qty)}`}
+            {hasSizes && !hasSelectedSizes
+              ? "Choose Size"
+              : `Proceed · ${formatPrice(product.price * qty)}`}
           </button>
         </div>
       </div>
@@ -464,5 +483,9 @@ export function ProductPage({
     return <div className="flex h-full flex-col bg-background">{content}</div>;
   }
 
-  return <MobileShell showSearch={false} hideTabs>{content}</MobileShell>;
+  return (
+    <MobileShell showSearch={false} hideTabs>
+      {content}
+    </MobileShell>
+  );
 }

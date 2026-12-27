@@ -10,8 +10,8 @@ import { X } from "lucide-react";
 import { PasswordField } from "@/components/PasswordField";
 
 export const Route = createFileRoute("/sign-in")({
-  validateSearch: (s: Record<string, unknown>) => ({
-    redirect: (s.redirect as string) || "/",
+  validateSearch: (s: Record<string, unknown>): { redirect?: string } => ({
+    redirect: typeof s.redirect === "string" && s.redirect ? s.redirect : undefined,
   }),
   head: () => ({
     meta: [

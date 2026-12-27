@@ -1,5 +1,16 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
-import { Home, LayoutGrid, User, Search, ShoppingBag, X, Check, ArrowLeft, SlidersHorizontal, ArrowUpDown } from "lucide-react";
+import {
+  Home,
+  LayoutGrid,
+  User,
+  Search,
+  ShoppingBag,
+  X,
+  Check,
+  ArrowLeft,
+  SlidersHorizontal,
+  ArrowUpDown,
+} from "lucide-react";
 import type { ReactNode } from "react";
 import { useCart } from "@/lib/cart-context";
 import { CurrencyToggle } from "@/components/CurrencyToggle";
@@ -62,7 +73,9 @@ export function MobileShell({
   const searchResults = useMemo(() => {
     const needle = searchText.trim().toLowerCase();
     if (!needle) return products.slice(0, 6);
-    return products.filter((product) => `${product.name} ${product.brand}`.toLowerCase().includes(needle));
+    return products.filter((product) =>
+      `${product.name} ${product.brand}`.toLowerCase().includes(needle),
+    );
   }, [searchText]);
 
   useEffect(() => {
@@ -121,7 +134,11 @@ export function MobileShell({
                 <CurrencyToggle />
               </div>
             )}
-            {!showGreeting && <div className="flex items-center justify-end"><CurrencyToggle /></div>}
+            {!showGreeting && (
+              <div className="flex items-center justify-end">
+                <CurrencyToggle />
+              </div>
+            )}
             <div className={`${showGreeting ? "mt-1.5" : "mt-0"} flex items-center gap-3`}>
               <button
                 type="button"
@@ -165,7 +182,12 @@ export function MobileShell({
               onClick={(e) => e.stopPropagation()}
             >
               <div className="flex items-center gap-3 border-b border-border bg-background px-4 py-3 pt-[max(0.8rem,env(safe-area-inset-top))]">
-                <button type="button" onClick={() => setSearchOpen(false)} className="p-1" aria-label="Back">
+                <button
+                  type="button"
+                  onClick={() => setSearchOpen(false)}
+                  className="p-1"
+                  aria-label="Back"
+                >
                   <ArrowLeft className="size-6" strokeWidth={1.75} />
                 </button>
                 <div className="flex flex-1 items-center gap-3 rounded-2xl border border-border bg-background px-3 py-2.5">
@@ -183,10 +205,16 @@ export function MobileShell({
               </div>
 
               <div className="flex items-center gap-2 overflow-x-auto px-4 py-3 [scrollbar-width:none] [-ms-overflow-style:none] [&::-webkit-scrollbar]:hidden">
-                <button type="button" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold press">
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold press"
+                >
                   <ArrowUpDown className="size-3.5" /> Sort
                 </button>
-                <button type="button" className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold press">
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1.5 rounded-full border border-border bg-background px-3 py-1.5 text-xs font-semibold press"
+                >
                   <SlidersHorizontal className="size-3.5" /> Filter
                 </button>
               </div>
@@ -208,9 +236,15 @@ export function MobileShell({
                       }}
                       className="flex w-full items-center gap-3 rounded-2xl border border-border bg-background p-3 text-left press"
                     >
-                      <img src={product.image} alt={product.name} className="size-16 rounded-xl object-cover" />
+                      <img
+                        src={product.image}
+                        alt={product.name}
+                        className="size-16 rounded-xl object-cover"
+                      />
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-[color:var(--color-heading)]">{product.name}</p>
+                        <p className="truncate text-sm font-semibold text-[color:var(--color-heading)]">
+                          {product.name}
+                        </p>
                         <p className="text-xs text-muted-foreground">{product.brand}</p>
                       </div>
                     </button>

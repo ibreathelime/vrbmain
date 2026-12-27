@@ -75,7 +75,9 @@ function AccountPage() {
     return (
       <MobileShell showSearch={false}>
         <div className="px-5 pt-5">
-          <h1 className="mb-2 text-lg font-bold tracking-tight text-[color:var(--color-heading)]">Account</h1>
+          <h1 className="mb-2 text-lg font-bold tracking-tight text-[color:var(--color-heading)]">
+            Account
+          </h1>
           <p className="mb-6 text-sm text-muted-foreground">
             Sign in to track orders, save items, and check out faster.
           </p>
@@ -115,7 +117,9 @@ function AccountPage() {
   return (
     <MobileShell showSearch={false}>
       <div className="px-5">
-        <h1 className="mb-5 text-lg font-bold tracking-tight text-[color:var(--color-heading)]">Account</h1>
+        <h1 className="mb-5 text-lg font-bold tracking-tight text-[color:var(--color-heading)]">
+          Account
+        </h1>
         <div className="mb-6 rounded-2xl bg-surface p-5">
           <p className="text-xs uppercase tracking-wider text-muted-foreground">Signed in as</p>
           <p className="mt-1 text-lg font-bold text-[color:var(--color-heading)]">{name}</p>

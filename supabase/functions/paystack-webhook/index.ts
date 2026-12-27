@@ -73,11 +73,14 @@ async function handle(event: { event: string; data: Record<string, unknown> }) {
   const verify = await verifyRes.json();
 
   if (!verify.status || verify.data?.status !== "success") {
-    await db.from("payments").update({
-      status: "failed",
-      gateway_response: verify.data?.gateway_response ?? "verify failed",
-      raw_payload: event,
-    }).eq("id", payment.id);
+    await db
+      .from("payments")
+      .update({
+        status: "failed",
+        gateway_response: verify.data?.gateway_response ?? "verify failed",
+        raw_payload: event,
+      })
+      .eq("id", payment.id);
     return;
   }
 
@@ -87,32 +90,41 @@ async function handle(event: { event: string; data: Record<string, unknown> }) {
     console.error(
       `Amount mismatch on ${reference}: expected ${payment.amount_kobo}, got ${verifiedAmount}`,
     );
-    await db.from("payments").update({
-      status: "failed",
-      gateway_response: `amount mismatch: ${verifiedAmount}`,
-      raw_payload: event,
-    }).eq("id", payment.id);
+    await db
+      .from("payments")
+      .update({
+        status: "failed",
+        gateway_response: `amount mismatch: ${verifiedAmount}`,
+        raw_payload: event,
+      })
+      .eq("id", payment.id);
     return;
   }
 
   // ── 5. Mark paid ──────────────────────────────────────────────────────
   const paystackFeeKobo = Number(verify.data.fees ?? 0);
 
-  await db.from("payments").update({
-    status: "success",
-    channel: verify.data.channel,
-    paystack_fee_kobo: paystackFeeKobo,
-    gateway_response: verify.data.gateway_response,
-    raw_payload: event,
-    verified_at: new Date().toISOString(),
-  }).eq("id", payment.id);
+  await db
+    .from("payments")
+    .update({
+      status: "success",
+      channel: verify.data.channel,
+      paystack_fee_kobo: paystackFeeKobo,
+      gateway_response: verify.data.gateway_response,
+      raw_payload: event,
+      verified_at: new Date().toISOString(),
+    })
+    .eq("id", payment.id);
 
-  await db.from("orders").update({
-    payment_status: "paid",
-    status: "deposit_paid",
-    paystack_fee_kobo: paystackFeeKobo,
-    updated_at: new Date().toISOString(),
-  }).eq("id", payment.order_id);
+  await db
+    .from("orders")
+    .update({
+      payment_status: "paid",
+      status: "deposit_paid",
+      paystack_fee_kobo: paystackFeeKobo,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", payment.order_id);
 
   // Escrow stays 'held'. It becomes 'releasable' only when the buyer or a
   // rider confirms delivery — that transition lives in your fulfilment code,

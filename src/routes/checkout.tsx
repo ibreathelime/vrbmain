@@ -60,7 +60,7 @@ function CheckoutPage() {
   const hasAddress = Boolean(
     address?.street && address?.city && address?.state && address?.country,
   );
-  const shipping = hasAddress ? quote?.deliveryKobo ?? 0 : 0;
+  const shipping = hasAddress ? (quote?.deliveryKobo ?? 0) : 0;
   const tax = quote?.vatKobo ?? 0;
   const serviceCharge = quote?.serviceFeeKobo ?? 0;
   const total = quote?.totalKobo ?? subtotal;
@@ -96,7 +96,7 @@ function CheckoutPage() {
         },
       });
 
-            toast.dismiss(toastId);
+      toast.dismiss(toastId);
 
       if (error) {
         let message = "Could not start checkout";

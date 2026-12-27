@@ -3,7 +3,7 @@ import { MobileShell } from "@/components/MobileShell";
 import { useCart } from "@/lib/cart-context";
 import { useCurrency } from "@/lib/currency-context";
 import { Minus, Plus, Check, ShoppingBag, Trash2 } from "lucide-react";
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Spinner } from "@/components/Spinner";
 
 export const Route = createFileRoute("/bag")({
@@ -23,7 +23,7 @@ function CartPage() {
   const [checkingOut, setCheckingOut] = useState(false);
 
   const keyOf = (productId: string, size: string) => `${productId}::${size}`;
-  const isSelected = (k: string) => selected[k] !== false; // default true
+  const isSelected = useCallback((k: string) => selected[k] !== false, [selected]);
   const toggle = (k: string) => setSelected((s) => ({ ...s, [k]: s[k] === false ? true : false }));
 
   const { subtotal, selectedCount } = useMemo(() => {
@@ -39,13 +39,15 @@ function CartPage() {
       subtotal: sub,
       selectedCount: count,
     };
-  }, [items, selected]);
+  }, [items, isSelected]);
 
   return (
     <MobileShell showSearch={false}>
       <div className="w-full px-5 pt-5 pb-36">
         <div className="mb-5">
-          <h1 className="text-lg font-bold tracking-tight text-[color:var(--color-heading)]">Cart</h1>
+          <h1 className="text-lg font-bold tracking-tight text-[color:var(--color-heading)]">
+            Cart
+          </h1>
           <p className="mt-1 text-[11px] text-muted-foreground">
             {items.length > 0
               ? `${items.length} item${items.length > 1 ? "s" : ""} in your bag`
@@ -168,7 +170,10 @@ function CartPage() {
       {items.length > 0 && (
         <div
           className="fixed left-1/2 z-40 w-full max-w-[430px] -translate-x-1/2 border-t border-border bg-background/95 px-5 pt-3 backdrop-blur-md"
-          style={{ bottom: "calc(78px + env(safe-area-inset-bottom))", paddingBottom: "max(0.8rem, env(safe-area-inset-bottom))" }}
+          style={{
+            bottom: "calc(78px + env(safe-area-inset-bottom))",
+            paddingBottom: "max(0.8rem, env(safe-area-inset-bottom))",
+          }}
         >
           <div className="mb-2 flex items-baseline justify-between text-xs tracking-tight text-muted-foreground">
             <span>
