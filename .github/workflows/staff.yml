@@ -1,0 +1,38 @@
+name: vrbania-staff
+on:
+  workflow_dispatch:
+  issues:
+    types: [opened]
+  schedule:
+    - cron: "0 5 * * *"   # 6am Lagos
+jobs:
+  work:
+    if: github.event_name != 'issues' || github.event.sender.login == github.repository_owner
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      id-token: write
+      contents: write
+      pull-requests: write
+      issues: write
+    steps:
+      - uses: actions/checkout@v6
+      - run: |
+          git config --global user.name "github-actions[bot]"
+          git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
+      - uses: anomalyco/opencode/github@latest
+        env:
+          GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          model: ${{ vars.AGENT_MODEL }}
+          use_github_token: true
+          prompt: ${{ github.event_name == 'issues' && 'Follow AGENTS.md. The new issue is a message from Aisha to the staff member named at the start of its title. Answer as that person, briefly and warmly, and open a pull request only if work is needed. Ignore the one-task-per-run board rule.' || 'Follow AGENTS.md. Take the first todo task in staff/BOARD.md, act as its owner (see staff/), do it, mark it review, and open a pull request.' }}
+      - name: Text Aisha
+        if: always()
+        env:
+          TG: ${{ secrets.TELEGRAM_TOKEN }}
+          CHAT: ${{ secrets.TELEGRAM_CHAT_ID }}
+          MSG: "Vrbania staff run: ${{ job.status }}. Check GitHub for replies or pull requests."
+        run: |
+          [ -z "$TG" ] || curl -sf "https://api.telegram.org/bot$TG/sendMessage" -d chat_id="$CHAT" --data-urlencode text="$MSG"
