@@ -20,14 +20,15 @@ jobs:
       - run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
-      - uses: anomalyco/opencode/github@latest
+      - run: npm install -g opencode-ai@1.19.6
+      - name: Staff at work
+        run: opencode github run
         env:
           GOOGLE_GENERATIVE_AI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          model: ${{ vars.AGENT_MODEL }}
-          use_github_token: true
-          prompt: ${{ github.event_name == 'issues' && 'Follow AGENTS.md. The new issue is a message from Aisha to the staff member named at the start of its title. Answer as that person, briefly and warmly, and open a pull request only if work is needed. Ignore the one-task-per-run board rule.' || 'Follow AGENTS.md. Take the first todo task in staff/BOARD.md, act as its owner (see staff/), do it, mark it review, and open a pull request.' }}
+          MODEL: ${{ vars.AGENT_MODEL }}
+          USE_GITHUB_TOKEN: "true"
+          PROMPT: ${{ github.event_name == 'issues' && 'Follow AGENTS.md. The new issue is a message from Aisha to the staff member named at the start of its title. Answer as that person, briefly and warmly, and open a pull request only if work is needed. Ignore the one-task-per-run board rule.' || 'Follow AGENTS.md. Take the first todo task in staff/BOARD.md, act as its owner (see staff/), do it, mark it review, and open a pull request.' }}
       - name: Text Aisha
         if: always()
         env:
