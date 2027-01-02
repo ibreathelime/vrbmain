@@ -1,4 +1,4 @@
-import { ShoppingBag } from "lucide-react";
+import { Heart, ShoppingBag } from "@phosphor-icons/react";
 import type { Product } from "@/lib/data";
 import { getBrand } from "@/lib/data";
 import { useCurrency } from "@/lib/currency-context";
@@ -9,6 +9,9 @@ import { VerifiedBadge } from "./VerifiedBadge";
 import { ProductPage } from "@/routes/product.$id";
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { notifyAppEngagement } from "@/lib/app-engagement";
+
+const SAVED_KEY = "vrbania.saved.v1";
 
 export function ProductCard({
   product,
@@ -22,7 +25,17 @@ export function ProductCard({
   const brand = getBrand(product.brandSlug);
   const [sheetOpen, setSheetOpen] = useState(false);
   const [sheetOffset, setSheetOffset] = useState(0);
+  const [saved, setSaved] = useState(false);
   const dragStartY = useRef<number | null>(null);
+
+  useEffect(() => {
+    try {
+      const ids = JSON.parse(localStorage.getItem(SAVED_KEY) ?? "[]") as string[];
+      setSaved(ids.includes(product.id));
+    } catch {
+      setSaved(false);
+    }
+  }, [product.id]);
 
   useEffect(() => {
     if (!sheetOpen || typeof document === "undefined") return;
@@ -61,28 +74,59 @@ export function ProductCard({
     commitAdd(product.sizes[0] ?? "OS");
   };
 
+  const handleSave = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      const ids = JSON.parse(localStorage.getItem(SAVED_KEY) ?? "[]") as string[];
+      const next = saved ? ids.filter((id) => id !== product.id) : [...ids, product.id];
+      localStorage.setItem(SAVED_KEY, JSON.stringify([...new Set(next)]));
+      setSaved(!saved);
+      notifyAppEngagement();
+    } catch {
+      toast.error("Couldn't save this item");
+    }
+  };
+
   return (
     <>
       <div className="block space-y-2">
-        <button type="button" onClick={() => setSheetOpen(true)} className="block w-full text-left">
-          <div className="aspect-square w-full overflow-hidden rounded-2xl bg-surface">
-            <img
-              src={product.image}
-              alt={product.name}
-              width={600}
-              height={600}
-              loading="lazy"
-              className="block size-full object-cover"
-            />
-          </div>
-        </button>
+        <div className="relative">
+          <button
+            type="button"
+            onClick={() => setSheetOpen(true)}
+            className="block w-full text-left"
+          >
+            <div className="aspect-square w-full overflow-hidden rounded-2xl bg-surface">
+              <img
+                src={product.image}
+                alt={product.name}
+                width={600}
+                height={600}
+                loading="lazy"
+                className="block size-full object-cover"
+              />
+            </div>
+          </button>
+          {showHeart && (
+            <button
+              type="button"
+              onClick={handleSave}
+              aria-label={saved ? "Remove from saved items" : "Save item"}
+              aria-pressed={saved}
+              className="absolute right-2 top-2 inline-flex size-9 items-center justify-center rounded-full bg-background/90 text-foreground shadow-sm backdrop-blur-sm"
+            >
+              <Heart className="size-4" weight={saved ? "fill" : "regular"} aria-hidden="true" />
+            </button>
+          )}
+        </div>
         <div className="flex items-start justify-between gap-2">
           <button
             type="button"
             onClick={() => setSheetOpen(true)}
             className="min-w-0 flex-1 text-left"
           >
-            <h3 className="truncate text-[13px] font-semibold uppercase tracking-tight text-[color:var(--color-heading)]">
+            <h3 className="line-clamp-2 min-h-[2.6rem] text-[13px] font-semibold uppercase tracking-tight text-[color:var(--color-heading)]">
               {product.name}
             </h3>
             <div className="flex items-center gap-1.5">

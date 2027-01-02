@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
-import { X } from "lucide-react";
+import { X } from "@phosphor-icons/react";
+import { APP_ENGAGEMENT_EVENT } from "@/lib/app-engagement";
 
 type BeforeInstallPromptEvent = Event & {
   prompt: () => Promise<void>;
@@ -12,6 +13,7 @@ export function AppInstallPrompt() {
   const [shareSupported, setShareSupported] = useState(false);
   const [dragX, setDragX] = useState(0);
   const [dismissed, setDismissed] = useState(false);
+  const [engaged, setEngaged] = useState(false);
   const dragRef = useRef<{ startX: number; dx: number } | null>(null);
 
   useEffect(() => {
@@ -45,9 +47,11 @@ export function AppInstallPrompt() {
     };
 
     setShareSupported(Boolean(window.navigator.share));
+    const handleEngagement = () => setEngaged(true);
 
     window.addEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
     window.addEventListener("appinstalled", handleAppInstalled);
+    window.addEventListener(APP_ENGAGEMENT_EVENT, handleEngagement);
 
     return () => {
       if (mediaQuery.removeEventListener) {
@@ -57,6 +61,7 @@ export function AppInstallPrompt() {
       }
       window.removeEventListener("beforeinstallprompt", handleBeforeInstallPrompt);
       window.removeEventListener("appinstalled", handleAppInstalled);
+      window.removeEventListener(APP_ENGAGEMENT_EVENT, handleEngagement);
     };
   }, []);
 
@@ -89,7 +94,7 @@ export function AppInstallPrompt() {
     }
   };
 
-  if (isStandalone || dismissed) return null;
+  if (isStandalone || dismissed || !engaged) return null;
 
   return (
     <div

@@ -1,5 +1,6 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import type { Product } from "./data";
+import { notifyAppEngagement } from "./app-engagement";
 
 export type CartItem = {
   productId: string;
@@ -48,6 +49,7 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items]);
 
   const addItem = (item: CartItem) => {
+    notifyAppEngagement();
     setItems((prev) => {
       const idx = prev.findIndex((p) => p.productId === item.productId && p.size === item.size);
       if (idx >= 0) {

@@ -1,16 +1,16 @@
 import { Link, useNavigate, useRouterState } from "@tanstack/react-router";
 import {
-  Home,
-  LayoutGrid,
-  User,
-  Search,
+  MagnifyingGlass as Search,
   ShoppingBag,
   X,
   Check,
   ArrowLeft,
   SlidersHorizontal,
-  ArrowUpDown,
-} from "lucide-react";
+  ArrowsDownUp as ArrowUpDown,
+  House,
+  SquaresFour,
+  UserCircle,
+} from "@phosphor-icons/react";
 import type { ReactNode } from "react";
 import { useCart } from "@/lib/cart-context";
 import { CurrencyToggle } from "@/components/CurrencyToggle";
@@ -22,10 +22,10 @@ import { products } from "@/lib/data";
 import { useEffect, useMemo, useRef, useState } from "react";
 
 const tabs = [
-  { to: "/", label: "Home", icon: Home },
-  { to: "/categories", label: "Categories", icon: LayoutGrid },
+  { to: "/", label: "Home", icon: House },
+  { to: "/categories", label: "Categories", icon: SquaresFour },
   { to: "/bag", label: "Cart", icon: ShoppingBag },
-  { to: "/account", label: "Account", icon: User },
+  { to: "/account", label: "Account", icon: UserCircle },
 ];
 
 export function MobileShell({
@@ -66,6 +66,7 @@ export function MobileShell({
   const [searchText, setSearchText] = useState("");
   const dragRef = useRef<{ startX: number; dx: number } | null>(null);
   const [dragX, setDragX] = useState(0);
+  const [navHidden, setNavHidden] = useState(false);
   const pillKey = `${count}-${pathname}`;
   const showPill =
     count > 0 && pathname !== "/bag" && pathname !== "/checkout" && dismissedKey !== `${count}`;
@@ -103,6 +104,27 @@ export function MobileShell({
     const timer = window.setTimeout(() => setNavCartBadge(false), 1200);
     return () => window.clearTimeout(timer);
   }, [navCartBadge]);
+
+  useEffect(() => {
+    let lastY = window.scrollY;
+    let frame = 0;
+    const updateNav = () => {
+      frame = 0;
+      const currentY = window.scrollY;
+      const delta = currentY - lastY;
+      if (currentY > 80 && delta > 8) setNavHidden(true);
+      if (delta < -8 || currentY <= 80) setNavHidden(false);
+      lastY = currentY;
+    };
+    const handleScroll = () => {
+      if (!frame) frame = window.requestAnimationFrame(updateNav);
+    };
+    window.addEventListener("scroll", handleScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", handleScroll);
+      if (frame) window.cancelAnimationFrame(frame);
+    };
+  }, []);
 
   const handleNavTap = (to: string) => {
     setNavFlashKey(to);
@@ -167,7 +189,7 @@ export function MobileShell({
         )}
 
         <main
-          className={`animate-view-fade flex-1 ${showHeaderSearch ? "pt-[calc(7rem+env(safe-area-inset-top))]" : ""} ${hideTabs ? "" : "pb-24"}`}
+          className={`animate-view-fade flex-1 ${showHeaderSearch ? "pt-[calc(7rem+env(safe-area-inset-top))]" : ""} ${hideTabs ? "" : "pb-32"}`}
         >
           {children}
         </main>
@@ -257,8 +279,9 @@ export function MobileShell({
 
         {!hideTabs && (
           <nav
-            className="fixed inset-x-0 bottom-0 z-50 grid w-full grid-cols-4 items-center border-t border-border bg-background px-2 pt-2"
-            style={{ paddingBottom: "max(0.9rem, env(safe-area-inset-bottom))" }}
+            className={`fixed inset-x-4 bottom-[max(0.75rem,env(safe-area-inset-bottom))] z-50 mx-auto grid max-w-[430px] grid-cols-4 items-center rounded-[28px] border border-border bg-background/95 px-2 py-1.5 shadow-[0_16px_48px_-20px_color-mix(in_oklab,var(--color-foreground)_38%,transparent)] backdrop-blur-md transition-transform duration-300 ${
+              navHidden ? "translate-y-[calc(100%+2rem)]" : "translate-y-0"
+            }`}
           >
             {tabs.map((t) => {
               const active = t.to === "/" ? pathname === "/" : pathname.startsWith(t.to);
@@ -281,7 +304,11 @@ export function MobileShell({
                     {showCheck ? (
                       <Check className="size-5" strokeWidth={2.5} />
                     ) : (
-                      <Icon className="size-5" strokeWidth={1.75} />
+                      <Icon
+                        className="size-5"
+                        weight={active ? "fill" : "regular"}
+                        aria-hidden="true"
+                      />
                     )}
                     {badgeVisible && (
                       <span className="nav-cart-badge nav-cart-badge--show">
