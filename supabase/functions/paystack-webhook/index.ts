@@ -38,10 +38,16 @@ Deno.serve(async (req) => {
 
   const event = JSON.parse(raw);
 
-  // Always 200 quickly — Paystack retries on non-2xx, and a slow handler
-  // causes duplicate deliveries.
-  queueMicrotask(() => handle(event).catch((e) => console.error("handler", e)));
-  return new Response("ok", { status: 200 });
+  try {
+    await handle(event);
+    return new Response("ok", { status: 200 });
+  } catch (e) {
+    console.error("Webhook processing failed:", e);
+    return new Response(JSON.stringify({ error: String(e) }), {
+      status: 500,
+      headers: { "Content-Type": "application/json" },
+    });
+  }
 });
 
 async function handle(event: { event: string; data: Record<string, unknown> }) {
